@@ -10,14 +10,17 @@
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
   --frame:"Avenir Next Condensed","SF Compact Display","Helvetica Neue Condensed","Arial Narrow",-apple-system,sans-serif;
 }
-@media (prefers-color-scheme:dark){
-  :root{--page:#161617; --sheet:#1f1f21; --ink:#f2f2f2; --gray:#a1a1a6; --line:#343437; --accent:#96a1f2; --soft:#26283a;}
-}
+:root{--dot:#cfcfcb;--rail:#d6d6d2;--tiny:#b9b9b5;color-scheme:light}
+html[data-theme=dark]{--page:#161617;--sheet:#1f1f21;--ink:#f2f2f2;--gray:#a1a1a6;--line:#343437;--accent:#96a1f2;--soft:#26283a;--dot:#4a4a4f;--rail:#3a3a3e;--tiny:#6c6c72;color-scheme:dark}
+html[data-theme=dark] .btn,html[data-theme=dark] .num.on::before{color:#111}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--page);color:var(--ink);font:17px/1.5 var(--sans)}
 .wrap{max-width:720px;margin:0 auto;padding:20px 16px 80px}
-nav{display:flex;gap:4px;margin:4px 0 20px;flex-wrap:wrap}
+.top{display:flex;align-items:flex-start;gap:8px;margin:4px 0 20px}
+nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+#theme{flex:none;background:none;border:0;padding:8px;margin:-1px -8px 0 0;color:var(--gray);line-height:0;border-radius:8px}
+#theme:hover{color:var(--ink)}
 nav a{font:600 13px/1 var(--frame);letter-spacing:.09em;text-transform:uppercase;color:var(--gray);text-decoration:none;padding:10px 10px 10px 0;margin-right:10px;border-bottom:2px solid transparent}
 nav a.on{color:var(--ink);border-color:var(--accent)}
 .sheet{background:var(--sheet);border-radius:14px;padding:28px 26px 30px}
@@ -32,16 +35,20 @@ input[type=text]:focus,textarea:focus,input[type=number]:focus{border-color:var(
 textarea{resize:vertical;min-height:84px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:block;margin:0 0 12px;line-height:1.45}
 button{font:inherit;color:inherit;cursor:pointer}
 .btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px 22px;font-weight:600}
-@media (prefers-color-scheme:dark){.btn{color:#111}}
 .btn2{background:transparent;border:1px solid var(--line);border-radius:10px;padding:11px 18px}
 .txt{background:none;border:0;padding:6px 0;color:var(--accent);text-decoration:none}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:30px;flex-wrap:wrap}
 .sugg{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:6px}
 .sugg button{background:none;border:0;padding:6px 0;color:var(--accent)}
-.rate{display:grid;grid-template-columns:1fr 2.2em;align-items:center;column-gap:12px;padding:10px 0}
-.rate label{grid-column:1/3;font-weight:600}
-.rate output{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-input[type=range]{width:100%;accent-color:var(--accent);height:34px;margin:0}
+.rate{padding:12px 0}
+.rl{font-weight:600;margin-bottom:8px}
+.nums{display:grid;grid-template-columns:repeat(10,1fr);position:relative}
+.nums::before{content:"";position:absolute;left:5%;right:5%;top:17px;height:1px;background:var(--rail)}
+.num{position:relative;background:none;border:0;padding:6px 0 0;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10px;line-height:1;color:var(--tiny);font-variant-numeric:tabular-nums}
+.num::before{content:"";width:22px;height:22px;border-radius:50%;border:1.5px solid var(--dot);background:var(--sheet)}
+.num:hover::before{border-color:var(--accent)}
+.num.on::before{background:var(--accent);border-color:var(--accent)}
+.num.on{color:var(--accent);font-weight:600}
 .ends{display:flex;justify-content:space-between;color:var(--gray);font-size:14px;margin:6px 0 4px}
 .wheel{display:block;width:100%;max-width:560px;margin:6px auto 0;height:auto}
 .wheel .shape{stroke-dasharray:1;stroke-dashoffset:0}
@@ -49,7 +56,6 @@ input[type=range]{width:100%;accent-color:var(--accent);height:34px;margin:0}
 .wheel.draw .fill{animation:fade .8s 1.1s both}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-.car{display:block;width:100%;height:auto;margin:8px 0 0}
 .punch{font-size:20px;line-height:1.4;margin:26px 0 12px}
 .focus{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;min-height:48px;border-bottom:1px solid var(--line)}
 .focus:last-child{border:0}
@@ -74,7 +80,8 @@ input[type=range]{width:100%;accent-color:var(--accent);height:34px;margin:0}
 .boardwrap{container-type:inline-size;max-width:640px;margin:0 auto}
 .board{aspect-ratio:8.5/11;background:#fff;color:#1d1d1f;border:1px solid var(--line);padding:4.1cqw;display:flex;flex-direction:column;gap:1.6cqw;overflow:hidden}
 .bhead{display:flex;gap:1.5cqw;align-items:baseline;flex:none}
-.bhead input{font:600 3.4cqw/1.2 var(--frame)!important;letter-spacing:.08em;text-transform:uppercase;border:0!important;padding:0!important;color:#1d1d1f!important;width:auto;flex:1;min-width:0}
+.bhead .bn{font:600 3.4cqw/1.2 var(--frame);letter-spacing:.08em;text-transform:uppercase;flex:1;min-width:0;min-height:1.2em;overflow:hidden;white-space:nowrap}
+.namef{display:block;color:var(--gray);font-size:15px;margin:0 0 14px}
 .bhead span{font:600 3.4cqw/1.2 var(--frame);letter-spacing:.08em;color:#4a57b8}
 .grid{flex:1;min-height:0;display:grid;gap:1.4cqw;grid-auto-rows:1fr}
 .tile{position:relative;margin:0;min-width:0;min-height:0;display:flex;flex-direction:column;background:#f4f4f1;overflow:hidden;border-radius:.8cqw}
@@ -97,11 +104,10 @@ input[type=range]{width:100%;accent-color:var(--accent);height:34px;margin:0}
 @page{size:letter portrait;margin:0}
 @media print{
   body{background:#fff}
-  nav,.foot,.tools,.msg,h1,.q,.hint,.ov,.clear{display:none!important}
+  nav,.top,.foot,.tools,.namef,.msg,h1,.q,.hint,.ov,.clear{display:none!important}
   .wrap,.sheet{max-width:none;padding:0;margin:0;border-radius:0;background:#fff}
   .boardwrap{max-width:none;width:8.5in}
   .board{width:8.5in;height:11in;border:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .bhead input::placeholder{color:transparent}
   .tile.sel{outline:0}
 }
 .clear{display:block;margin:26px auto 0;background:none;border:0;color:var(--gray);font-size:14px}
@@ -109,27 +115,21 @@ input[type=range]{width:100%;accent-color:var(--accent);height:34px;margin:0}
 </head>
 <body>
 <div class="wrap">
-  <nav id="nav"></nav>
+  <div class="top"><nav id="nav"></nav><button id="theme" aria-label="Switch between light and dark" title="Light / dark"></button></div>
   <main class="sheet" id="main"></main>
   <button class="clear" id="clear">Clear everything and start over</button>
 </div>
 <input type="file" id="file" accept="image/*" hidden>
 
 <script>
-/* ---------- Edit these to change the starting lists ---------- */
-const DEFAULT_AREAS = ['Career','Spiritual','Financial','Educational','Health','Social','Personal','Relationships'];
-const MORE_AREAS    = ['Family','Marriage','Parenting','Faith','Friends','Hobbies','House','Learning','Skills','Travel','Community','Business','Recreation','Gardening'];
-const GOAL_EXAMPLES = ['I ran a marathon.','We went to Portugal for 10 days.','I built out the sauna.','I read 12 books.'];
-/* -------------------------------------------------------------- */
-
-const KEY='goal-wheel-v1', STEPS=['Areas','Ratings','Wheel','Goals','Board'], MAXA=12;
+const KEY='goal-wheel-v2', STEPS=['Areas','Ratings','Wheel','Goals','Board'], MAXA=12;
 const $=s=>document.querySelector(s), main=$('#main');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let uid=Date.now();
 const id=()=>'i'+(uid++).toString(36);
 const now=new Date();
 let S={step:1,name:'',year:now.getMonth()>=8?now.getFullYear()+1:now.getFullYear(),showWheel:true,
-  cats:DEFAULT_AREAS.map(n=>({id:id(),name:n,score:5,focus:''})),
+  cats:[],
   goals:[0,1,2,3].map(()=>({id:id(),text:'',img:'',px:50,py:50}))};
 try{const j=JSON.parse(localStorage.getItem(KEY)); if(j&&j.cats&&j.goals) S=Object.assign(S,j);}catch(e){}
 function save(){
@@ -138,16 +138,23 @@ function save(){
     try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{goals:S.goals.map(g=>Object.assign({},g,{img:''}))})));}catch(e2){}
   }
 }
+const blankCat=()=>({id:id(),name:'',score:null,focus:''});
 const cats=()=>S.cats.filter(c=>c.name.trim());
+const wcats=()=>cats().filter(c=>c.score!==null&&c.score!==undefined); // areas with a rating go on the wheel
+const rated=()=>wcats().length>=3;
 const goals=()=>S.goals.filter(g=>g.text.trim());
-const dark=()=>window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches;
 const PAL={light:{ink:'#1d1d1f',ring:'#5a66b5',disc:'#dfe1f1',spoke:'#8088c8',shape:'#4a57b8',bg:'#ffffff'},
            dark:{ink:'#f2f2f2',ring:'#7c86d6',disc:'#2a2d48',spoke:'#6a73bd',shape:'#96a1f2',bg:'#1f1f21'}};
+// light / dark: light unless the person switches; the choice is remembered. The board is paper and stays white.
+const TKEY='goal-wheel-theme', SUN='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>', MOON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></svg>';
+let theme='light'; try{if(localStorage.getItem(TKEY)==='dark') theme='dark';}catch(e){}
+function setTheme(t){theme=t; document.documentElement.dataset.theme=t; $('#theme').innerHTML=t==='dark'?SUN:MOON; try{localStorage.setItem(TKEY,t);}catch(e){} if(S.step===3&&$('#wheelbox')) drawWheel('');}
+$('#theme').addEventListener('click',()=>setTheme(theme==='dark'?'light':'dark'));
 
 /* ---------- the wheel ---------- */
 const CX=300,R0=34,RR=215;
 const pt=(a,r)=>[CX+r*Math.sin(a),CX-r*Math.cos(a)];
-const rad=s=>R0+(RR-R0)*s/10;
+const rad=s=>R0+(RR-R0)*(s||0)/10;
 function wheelSVG(list,p,cls){
   const n=list.length; let o=`<svg class="wheel ${cls||''}" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Your wheel">`;
   o+=`<circle cx="300" cy="300" r="292" fill="none" stroke="${p.ring}" stroke-width="1.5"/><circle cx="300" cy="300" r="${RR}" fill="${p.disc}" stroke="${p.ring}" stroke-width="2.5"/>`;
@@ -171,67 +178,41 @@ function wheelSVG(list,p,cls){
 function svgToImage(svg){return new Promise((res,rej)=>{const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});}
 function download(canvas,name){canvas.toBlob(b=>{const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);},'image/png');}
 
-/* ---------- the car: their shape, four times, as wheels ---------- */
-let raf=0;
-function startCar(el){
-  cancelAnimationFrame(raf);
-  const p=PAL[dark()?'dark':'light'], list=cats(), n=list.length, G=228, XR=190, XF=410;
-  const rs=list.map(c=>9+35*c.score/10), poly=rs.map((r,i)=>{const a=2*Math.PI*i/n; return (r*Math.sin(a)).toFixed(1)+','+(-r*Math.cos(a)).toFixed(1);}).join(' ');
-  const avg=rs.reduce((a,b)=>a+b,0)/n;
-  const w=`<polygon points="${poly}" fill="${p.shape}" fill-opacity=".45" stroke="${p.shape}" stroke-width="3" stroke-linejoin="round"/><circle r="5" fill="${p.ink}"/>`;
-  el.innerHTML=`<line id="rd" x1="0" y1="${G+1}" x2="600" y2="${G+1}" stroke="${p.ink}" stroke-width="2"/><line id="ds" x1="0" y1="${G+16}" x2="600" y2="${G+16}" stroke="${p.spoke}" stroke-width="3" stroke-dasharray="34 30"/>
-  <g id="bd"><path d="M-168,-12 v-30 q0,-12 14,-14 l52,-8 l34,-40 q6,-8 18,-8 h78 q12,0 20,8 l40,42 l62,10 q18,4 18,20 v20 q0,8 -8,8 h-320 q-8,0 -8,-8z" fill="${p.bg}" stroke="${p.ink}" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M-88,-66 l26,-32 q4,-5 12,-5 h36 v37z M0,-103 h34 q8,0 13,5 l30,32 h-77z" fill="${p.disc}" stroke="${p.ink}" stroke-width="2.5" stroke-linejoin="round"/></g>
-  <g id="wr">${w}</g><g id="wf">${w}</g>`;
-  const h=t=>{let m=-1e9; for(let i=0;i<n;i++){const y=-rs[i]*Math.cos(2*Math.PI*i/n+t); if(y>m)m=y;} return m;};
-  const bd=el.querySelector('#bd'),wr=el.querySelector('#wr'),wf=el.querySelector('#wf'),ds=el.querySelector('#ds');
-  let t=0,d=0,last=0;
-  (function frame(ts){
-    const dt=last?Math.min(.05,(ts-last)/1000):0; last=ts; t+=2.4*dt; d+=2.4*dt*avg;
-    const tf=t+1.3, yr=G-h(t), yf=G-h(tf), deg=x=>x*180/Math.PI;
-    wr.setAttribute('transform',`translate(${XR},${yr.toFixed(2)}) rotate(${deg(t).toFixed(2)})`);
-    wf.setAttribute('transform',`translate(${XF},${yf.toFixed(2)}) rotate(${deg(tf).toFixed(2)})`);
-    bd.setAttribute('transform',`translate(300,${((yr+yf)/2).toFixed(2)}) rotate(${deg(Math.atan2(yf-yr,XF-XR)).toFixed(2)})`);
-    ds.setAttribute('stroke-dashoffset',d.toFixed(1));
-    if(document.body.contains(el)) raf=requestAnimationFrame(frame);
-  })(0);
-}
-
 /* ---------- steps ---------- */
-function go(n){cancelAnimationFrame(raf); S.step=Math.max(1,Math.min(5,n)); save(); if(location.hash!=='#'+S.step) history.replaceState(null,'','#'+S.step); render(); window.scrollTo(0,0);}
+function go(n){S.step=Math.max(1,Math.min(5,n)); save(); if(location.hash!=='#'+S.step) history.replaceState(null,'','#'+S.step); render(); window.scrollTo(0,0);}
 function foot(nextLabel){return `<div class="foot">${S.step>1?'<button class="btn2" data-go="-1">Back</button>':'<span></span>'}${S.step<5?`<button class="btn" data-go="1">${nextLabel||'Next'}</button>`:''}</div>`;}
 function render(){
   $('#nav').innerHTML=STEPS.map((s,i)=>`<a href="#${i+1}" class="${S.step===i+1?'on':''}">${i+1} ${s}</a>`).join('');
   ({1:step1,2:step2,3:step3,4:step4,5:step5})[S.step]();
 }
 
+function areaRow(c){return `<input type="text" class="area" maxlength="28" data-id="${c.id}" value="${esc(c.name)}" aria-label="Area of life">`;}
 function step1(){
-  const row=(c)=>`<input type="text" class="area" maxlength="28" data-id="${c?c.id:''}" value="${c?esc(c.name):''}" placeholder="${c?'':'Add another area'}" aria-label="Area of life">`;
-  const have=S.cats.map(c=>c.name.trim().toLowerCase());
-  main.innerHTML=`<h1>Pick the areas of life that matter to you</h1>
-  <p class="q">Eight works well. Change any of these to your own words. Clear one out to remove it.</p>
-  <div id="areas">${S.cats.map(row).join('')}${S.cats.length<MAXA?row(null):''}</div>
-  <h2>Other areas people use</h2>
-  <div class="sugg">${MORE_AREAS.filter(m=>!have.includes(m.toLowerCase())).map(m=>`<button data-add="${esc(m)}">${esc(m)}</button>`).join('')}</div>
-  <p class="msg" id="msg"></p>${foot('Rate them')}`;
+  while(S.cats.length<8) S.cats.push(blankCat());
+  main.innerHTML=`<h1>Write the areas of life that matter to you</h1>
+  <p class="q">Eight works well. Leave a line empty if you do not need it.</p>
+  <div id="areas">${S.cats.map(areaRow).join('')}</div>
+  ${S.cats.length<MAXA?'<button class="txt" id="addarea">Add another area</button>':''}
+  ${foot('Next')}`;
 }
 function step2(){
+  if(!cats().length){main.innerHTML=`<h1>Rate where each area is right now</h1><p>Write your areas first.</p>${foot('Next')}`; return;}
   main.innerHTML=`<h1>Rate where each area is right now</h1>
-  <p class="q">Not how important it is. How it is actually going today, in your heart of hearts.</p>
-  <div class="ends"><span>0 is not great at all</span><span>10 is going great</span></div>
-  ${cats().map(c=>`<div class="rate"><label for="r${c.id}">${esc(c.name)}</label><input type="range" id="r${c.id}" data-id="${c.id}" min="0" max="10" step="1" value="${c.score}"><output>${c.score}</output></div>`).join('')}
+  <p class="q">Not how important it is. How it is actually going today, in your heart of hearts. Any area you leave unrated stays off the wheel.</p>
+  <div class="ends"><span>1 is not great at all</span><span>10 is going great</span></div>
+  ${cats().map(c=>`<div class="rate" data-id="${c.id}"><div class="rl">${esc(c.name)}</div><div class="nums" role="radiogroup" aria-label="${esc(c.name)}">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button role="radio" aria-checked="${c.score===n}" class="num ${c.score===n?'on':''}" data-n="${n}" aria-label="${n}">${n}</button>`).join('')}</div></div>`).join('')}
   ${foot('See my wheel')}`;
 }
-function drawWheel(cls){$('#wheelbox').innerHTML=wheelSVG(cats(),PAL[dark()?'dark':'light'],cls);}
+function drawWheel(cls){$('#wheelbox').innerHTML=wheelSVG(wcats(),PAL[theme],cls);}
 function step3(){
+  if(!rated()){main.innerHTML=`<h1>Your wheel</h1><p>Rate at least three areas to see your wheel.</p>${foot()}`; return;}
   main.innerHTML=`<h1>Your wheel</h1>
   <div id="wheelbox"></div>
   <p class="punch">Imagine you have four of these, and they are the wheels on your car. Would you want to drive on that?</p>
-  <button class="btn" id="drive">Drive it</button>
-  <div id="carbox"></div>
+  <p>It does not look like a perfect circle for anybody.</p>
   <h2>Choose where to focus</h2>
   <p>Pick two or three areas you want to move the needle on.<br>Pick one or two you want to maintain so they do not go backwards.</p>
-  <div id="focus">${cats().map(c=>`<div class="focus" data-id="${c.id}"><div class="n">${esc(c.name)}<span>${c.score}</span></div>
+  <div id="focus">${wcats().map(c=>`<div class="focus" data-id="${c.id}"><div class="n">${esc(c.name)}<span>${c.score}</span></div>
     <button class="tog move ${c.focus==='move'?'on':''}" data-f="move">Move the needle</button><button class="tog keep ${c.focus==='keep'?'on':''}" data-f="keep">Maintain</button></div>`).join('')}</div>
   <div class="foot"><button class="btn2" data-go="-1">Back</button><button class="txt" id="savewheel">Save wheel as a picture</button><button class="btn" data-go="1">Write my goals</button></div>`;
   drawWheel('draw');
@@ -240,7 +221,7 @@ function remind(){
   const m=cats().filter(c=>c.focus==='move').map(c=>esc(c.name)), k=cats().filter(c=>c.focus==='keep').map(c=>esc(c.name));
   return (m.length||k.length)?`<p class="remind">${m.length?`Move the needle: <b>${m.join(', ')}</b><br>`:''}${k.length?`Maintain: <b>${k.join(', ')}</b>`:''}</p>`:'';
 }
-function goalBox(g,i){return `<div class="goal" data-id="${g.id}"><textarea placeholder="${esc(GOAL_EXAMPLES[i%GOAL_EXAMPLES.length])}" aria-label="Goal ${i+1}">${esc(g.text)}</textarea>${i>3?'<button class="x" title="Remove this goal">Remove</button>':''}</div>`;}
+function goalBox(g,i){return `<div class="goal" data-id="${g.id}"><textarea aria-label="Goal ${i+1}">${esc(g.text)}</textarea>${i>3?'<button class="x" title="Remove this goal">Remove</button>':''}</div>`;}
 function step4(){
   main.innerHTML=`<h1>Write your goals for <input type="number" class="year" id="year" value="${S.year}" min="2024" max="2100" aria-label="Year"></h1>
   <p class="q">It is the end of the year and you are telling someone how well it went. Write each thing as if it already happened. Make it clear enough that you will know whether you hit it.</p>
@@ -252,7 +233,7 @@ function step4(){
 
 /* ---------- board ---------- */
 let target=null;
-function tiles(){const t=goals().map(g=>({g})); if(S.showWheel&&cats().length>=3) t.push({wheel:true}); return t;}
+function tiles(){const t=goals().map(g=>({g})); if(S.showWheel&&rated()) t.push({wheel:true}); return t;}
 function layout(n){const cols=n<=2?1:n<=6?2:3; return {cols,rows:Math.ceil(n/cols),span:cols-((n-1)%cols)};}
 function step5(){
   const t=tiles();
@@ -260,13 +241,14 @@ function step5(){
   const L=layout(t.length);
   main.innerHTML=`<h1>Build your goal board</h1>
   <p class="q">Add one picture for each goal. Pick the one that makes it feel like it already happened. Drag a picture to reposition it.</p>
+  <label class="namef">Name on the board<input type="text" id="bname" value="${esc(S.name)}" maxlength="40"></label>
   <div class="tools"><label><input type="checkbox" id="showwheel" ${S.showWheel?'checked':''}> Include my wheel</label>
   <button class="btn2" id="png">Download picture</button><button class="btn" id="print">Print</button></div>
   <div class="boardwrap"><div class="board" id="board">
-    <div class="bhead"><input type="text" id="bname" value="${esc(S.name)}" placeholder="Your name" maxlength="40" aria-label="Name on the board"><span>${S.year}</span></div>
+    <div class="bhead"><div class="bn" id="bn">${esc(S.name)}</div><span>${S.year}</span></div>
     <div class="grid c${L.cols}" style="grid-template-columns:repeat(${L.cols},1fr)">
     ${t.map((x,i)=>{const sp=(i===t.length-1&&L.span>1)?` style="grid-column:span ${L.span}"`:'';
-      if(x.wheel) return `<figure class="tile wheeltile"${sp}>${wheelSVG(cats(),PAL.light)}</figure>`;
+      if(x.wheel) return `<figure class="tile wheeltile"${sp}>${wheelSVG(wcats(),PAL.light)}</figure>`;
       const g=x.g, q='https://www.google.com/search?udm=2&q='+encodeURIComponent(g.text.trim().slice(0,120));
       return g.img?`<figure class="tile ${target===g.id?'sel':''}" data-id="${g.id}"${sp}><div class="pic"><img src="${g.img}" alt="" draggable="false" style="object-position:${g.px}% ${g.py}%"></div><figcaption>${esc(g.text.trim())}</figcaption><div class="ov"><button data-act="pick">Change</button><button data-act="rm">Remove</button></div></figure>`
         :`<figure class="tile empty ${target===g.id?'sel':''}" data-id="${g.id}" tabindex="0"${sp}><div class="t">${esc(g.text.trim())}</div><div class="hint"><button data-act="pick">Add a picture</button> or <a href="${q}" target="_blank" rel="noopener">search for one</a>, copy it, and paste it here</div></figure>`;}).join('')}
@@ -308,7 +290,7 @@ async function boardCanvas(){
   for(let i=0;i<t.length;i++){
     const col=i%L.cols,row=Math.floor(i/L.cols),tx=pad+col*(cw+gap),ty=top+row*(ch+gap),tw=(i===t.length-1&&L.span>1)?cw*L.span+gap*(L.span-1):cw;
     x.save(); x.beginPath(); x.rect(tx,ty,tw,ch); x.clip();
-    if(t[i].wheel){const im=await svgToImage(wheelSVG(cats(),PAL.light)); const s=Math.min(tw,ch); x.drawImage(im,tx+(tw-s)/2,ty+(ch-s)/2,s,s);}
+    if(t[i].wheel){const im=await svgToImage(wheelSVG(wcats(),PAL.light)); const s=Math.min(tw,ch); x.drawImage(im,tx+(tw-s)/2,ty+(ch-s)/2,s,s);}
     else{const g=t[i].g,txt=g.text.trim(),im=g.img?await load(g.img):null;
       if(im){const fs=(L.cols===1?3:L.cols===2?2.3:1.75)*cq; x.font=`600 ${fs}px ${sans}`;
         const lines=wrap(x,txt,tw-2*cq,3),lh=fs*1.25,capH=lines.length*lh+1.9*cq,ph=ch-capH;
@@ -330,15 +312,15 @@ main.addEventListener('click',async e=>{
   const b=e.target.closest('button,figure.empty'); if(!b) return;
   if(b.dataset.go){
     const n=S.step+ +b.dataset.go;
-    if(S.step===1&&n===2){S.cats=S.cats.filter(c=>c.name.trim()); if(S.cats.length<3){save(); step1(); say('Add at least three areas.'); return;}}
+    if(S.step===1) S.cats=cats();
     if(S.step===4) S.goals=S.goals.filter((g,i)=>i<4||g.text.trim());
     return go(n);
   }
-  if(b.dataset.add){if(S.cats.length<MAXA){S.cats.push({id:id(),name:b.dataset.add,score:5,focus:''}); save(); step1();} return;}
-  if(b.id==='drive'){$('#carbox').innerHTML='<svg class="car" id="car" viewBox="0 0 600 262" role="img" aria-label="A car riding on four of your wheels"></svg><p>It does not look like a perfect circle for anybody.</p>'; b.remove(); startCar($('#car')); return;}
+  if(b.dataset.n){const row=b.closest('.rate'),c=S.cats.find(c=>c.id===row.dataset.id); const n=+b.dataset.n; c.score=c.score===n?null:n; row.querySelectorAll('.num').forEach(x=>{const on=+x.dataset.n===c.score; x.classList.toggle('on',on); x.setAttribute('aria-checked',on);}); save(); return;}
   if(b.dataset.f){const c=S.cats.find(c=>c.id===b.parentNode.dataset.id); c.focus=c.focus===b.dataset.f?'':b.dataset.f;
     b.parentNode.querySelectorAll('.tog').forEach(t=>t.classList.toggle('on',t.dataset.f===c.focus)); save(); drawWheel(''); return;}
-  if(b.id==='savewheel'){const im=await svgToImage(wheelSVG(cats(),PAL.light)),c=document.createElement('canvas'); c.width=c.height=1400; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,1400,1400); x.drawImage(im,40,40,1320,1320); download(c,'my-wheel.png'); return;}
+  if(b.id==='savewheel'){const im=await svgToImage(wheelSVG(wcats(),PAL.light)),c=document.createElement('canvas'); c.width=c.height=1400; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,1400,1400); x.drawImage(im,40,40,1320,1320); download(c,'my-wheel.png'); return;}
+  if(b.id==='addarea'){if(S.cats.length<MAXA){S.cats.push(blankCat()); save(); step1(); main.querySelector('.area:last-of-type').focus();} return;}
   if(b.id==='addgoal'){const g={id:id(),text:'',img:'',px:50,py:50}; S.goals.push(g); save(); $('#goals').insertAdjacentHTML('beforeend',goalBox(g,S.goals.length-1)); $('#goals').lastElementChild.querySelector('textarea').focus(); return;}
   if(b.classList.contains('x')){S.goals=S.goals.filter(g=>g.id!==b.parentNode.dataset.id); save(); step4(); return;}
   if(b.id==='print'){window.print(); return;}
@@ -353,23 +335,18 @@ main.addEventListener('click',async e=>{
 main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('figure.empty')){target=e.target.dataset.id; $('#file').value=''; $('#file').click();}});
 main.addEventListener('input',e=>{
   const t=e.target;
-  if(t.classList.contains('area')){
-    if(!t.dataset.id&&t.value.trim()){const c={id:id(),name:t.value,score:5,focus:''}; S.cats.push(c); t.dataset.id=c.id; t.placeholder='';
-      if(S.cats.length<MAXA) $('#areas').insertAdjacentHTML('beforeend','<input type="text" class="area" maxlength="28" data-id="" placeholder="Add another area" aria-label="Area of life">');}
-    else if(t.dataset.id){const c=S.cats.find(c=>c.id===t.dataset.id); if(c) c.name=t.value;}
-    say('');
-  }
-  else if(t.type==='range'){const c=S.cats.find(c=>c.id===t.dataset.id); c.score=+t.value; t.nextElementSibling.textContent=t.value;}
+  if(t.classList.contains('area')){const c=S.cats.find(c=>c.id===t.dataset.id); if(c) c.name=t.value;}
   else if(t.tagName==='TEXTAREA'){const g=S.goals.find(g=>g.id===t.parentNode.dataset.id); if(g) g.text=t.value;}
   else if(t.id==='year'){const y=parseInt(t.value,10); if(y>2000&&y<2200) S.year=y;}
-  else if(t.id==='bname'){S.name=t.value;}
+  else if(t.id==='bname'){S.name=t.value; $('#bn').textContent=t.value;}
   else if(t.id==='showwheel'){S.showWheel=t.checked; save(); step5(); return;}
   save();
 });
+// an extra line left empty removes itself
 main.addEventListener('focusout',e=>{
-  const t=e.target; if(!t.classList||!t.classList.contains('area')||!t.dataset.id||t.value.trim()) return;
-  S.cats=S.cats.filter(c=>c.id!==t.dataset.id); save();
-  setTimeout(()=>{if(S.step===1&&!main.querySelector('.area:focus')) step1(); else t.remove();},0);
+  const t=e.target; if(S.step!==1||!t.classList||!t.classList.contains('area')||t.value.trim()||S.cats.length<=8) return;
+  setTimeout(()=>{if(S.step!==1||document.activeElement===t) return; S.cats=S.cats.filter(c=>c.id!==t.dataset.id); save();
+    const f=document.activeElement, fid=f&&f.classList&&f.classList.contains('area')?f.dataset.id:null; step1(); if(fid){const n=main.querySelector('.area[data-id="'+fid+'"]'); if(n) n.focus();}},0);
 });
 $('#file').addEventListener('change',e=>{const f=e.target.files[0]; if(f&&target) takeBlob(target,f);});
 document.addEventListener('paste',e=>{
@@ -401,8 +378,9 @@ $('#clear').addEventListener('click',e=>{
   armed=Date.now(); e.target.textContent='Click again to clear everything'; setTimeout(()=>{e.target.textContent='Clear everything and start over';},4000);
 });
 window.addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1),10); if(n>=1&&n<=5&&n!==S.step) go(n);});
-if(window.matchMedia) matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(S.step===3) drawWheel('');});
 {const n=parseInt(location.hash.slice(1),10); if(n>=1&&n<=5) S.step=n;}
+S.cats.forEach(c=>{if(c.score===undefined) c.score=null;});
+setTheme(theme);
 render();
 </script>
 </body>
