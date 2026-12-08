@@ -103,7 +103,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @page{size:letter portrait;margin:0}
 @media print{
   body{background:#fff}
-  .top,#ideas,.foot,.tools,.namef,.msg,h1,.q,.hint,.ov,.clear,.rref{display:none!important}
+  .top,#ideas,.foot,.tools,.namef,.msg,h1,.q,.hint,.ov,.clear,.rref,.send{display:none!important}
   .wrap,.sheet{max-width:none;padding:0;margin:0;border-radius:0;background:#fff}
   .boardwrap{max-width:none;width:8.5in}
   .board{width:8.5in;height:11in;border:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -195,6 +195,28 @@ html[data-theme=dark] .addgoal{box-shadow:none}
 .rbar i{display:block;height:100%;border-radius:3px;background:hsl(var(--h) 42% 62%)}
 html[data-theme=dark] .rbar i{background:hsl(var(--h) 36% 52%)}
 @media (max-width:480px){.rcols{column-gap:18px}.rtop{font-size:13px}}
+
+/* first-name page */
+.npane{min-height:200px}
+input[type=text].fname{display:block;width:100%;font-size:28px;font-weight:500;letter-spacing:-.01em;padding:16px 20px;border:1px solid var(--line);border-radius:18px;transition:border-color .2s}
+input[type=text].fname:focus{border-color:var(--accent)}
+.npane h1{margin-bottom:24px}
+
+/* send: 1 choose email, 2 download */
+.send{max-width:640px;margin:26px auto 0}
+.srow{display:flex;align-items:center;gap:14px;margin:0 0 12px}
+.snum{width:22px;height:22px;flex:none;border-radius:50%;border:1px solid var(--line);color:var(--gray);font-size:12px;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+#mail{appearance:none;-webkit-appearance:none;font:inherit;font-size:16px;color:var(--ink);background:var(--sheet) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2386868b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;border:1px solid var(--line);border-radius:14px;padding:11px 40px 11px 14px;min-width:270px;max-width:100%;cursor:pointer}
+.sprint{color:var(--gray);margin-left:6px}
+.sprint:hover{color:var(--ink)}
+.send.off .snum{opacity:.45}
+#mail:disabled,#png:disabled{opacity:.35;cursor:default}
+.shint{font-size:13px;color:var(--gray);margin:2px 0 0 36px}
+.ring{outline:2px solid #3d74e6;outline-offset:3px;animation:ring 1.8s ease-in-out infinite}
+@keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(61,116,230,.0)}50%{box-shadow:0 0 0 6px rgba(61,116,230,.16)}}
+@media (prefers-reduced-motion:reduce){.ring{animation:none}}
+#msg a{color:#3d74e6}
+@media (max-width:480px){#mail{min-width:0;width:100%}.srow{gap:10px}.shint{margin-left:32px}}
 </style>
 </head>
 <body>
@@ -219,13 +241,15 @@ const IDEAS=[
   ['Growth',['Reading','Learning','Skills','Leadership','Habits']],
   ['Fun',['Hobbies','Travel','Rest','Home','Adventure','Sports']]
 ];
+// Where the "Download & email" button addresses the email.
+const EMAIL_TO='dan@lushin.com';
 const KEY='goal-wheel-v2', STEPS=['Areas','Ratings','Wheel','Goals','Board'], MAXA=12;
 const $=s=>document.querySelector(s), main=$('#main');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let uid=Date.now();
 const id=()=>'i'+(uid++).toString(36);
 const now=new Date();
-let S={step:1,name:'',year:now.getMonth()>=8?now.getFullYear()+1:now.getFullYear(),showWheel:true,
+let S={step:0,name:'',year:now.getMonth()>=8?now.getFullYear()+1:now.getFullYear(),showWheel:true,
   cats:[],
   goals:[0,1,2,3].map(()=>({id:id(),text:'',img:'',px:50,py:50}))};
 try{const j=JSON.parse(localStorage.getItem(KEY)); if(j&&j.cats&&j.goals) S=Object.assign(S,j);}catch(e){}
@@ -271,15 +295,23 @@ function wheelSVG(list,p,cls){
   return o+'</svg>';
 }
 function svgToImage(svg){return new Promise((res,rej)=>{const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});}
+function emailBoard(base,copied){
+  const n=(S.name||'').trim();
+  const body='Hi Dan,\n\nHere is my '+S.year+' goal board.\n\n'+(copied?'[Paste your goal board here]':'[Attach "'+base+'.png" from your Downloads]')+'\n\n'+n;
+  const a=document.createElement('a'); a.href='mailto:'+EMAIL_TO+'?subject='+encodeURIComponent(base)+'&body='+encodeURIComponent(body); a.click();
+}
+// printing to PDF suggests the same file name
+window.addEventListener('beforeprint',()=>{if(S.step===5){document.body.dataset.t=document.title; document.title=fileBase();}});
+window.addEventListener('afterprint',()=>{if(document.body.dataset.t){document.title=document.body.dataset.t; delete document.body.dataset.t;}});
 function download(canvas,name){canvas.toBlob(b=>{const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);},'image/png');}
 
 /* ---------- steps ---------- */
-function go(n){const from=S.step; S.step=Math.max(1,Math.min(5,n)); if(S.step===2&&from!==2) S.rateIdx=from>2?cats().length-1:-1; save(); try{if(location.hash!=='#'+S.step) history.replaceState(null,'','#'+S.step);}catch(e){} render(); window.scrollTo(0,0);}
-function foot(nextLabel){return `<div class="foot">${S.step>1?'<button class="btn2" data-go="-1">Back</button>':'<span></span>'}${S.step<5?`<button class="btn" data-go="1">${nextLabel||'Next'}</button>`:''}</div>`;}
+function go(n){const from=S.step; S.step=Math.max(0,Math.min(5,n)); if(S.step===2&&from!==2) S.rateIdx=from>2?cats().length-1:-1; save(); try{if(location.hash!=='#'+S.step) history.replaceState(null,'','#'+S.step);}catch(e){} render(); window.scrollTo(0,0);}
+function foot(nextLabel){return `<div class="foot">${S.step>0?'<button class="btn2" data-go="-1">Back</button>':'<span></span>'}${S.step<5?`<button class="btn" data-go="1">${nextLabel||'Next'}</button>`:''}</div>`;}
 function render(){
   const box=$('#ideas'); box.hidden=S.step!==1;
   if(!box.innerHTML) box.innerHTML='<b>Ideas:</b><div class="cols">'+IDEAS.map(g=>'<div class="grp"><button class="cat" aria-expanded="false"><i>'+esc(g[0])+'</i></button><div class="items" hidden>'+g[1].map(x=>'<span>'+esc(x)+'</span>').join('')+'</div></div>').join('')+'</div>';
-  ({1:step1,2:step2,3:step3,4:step4,5:step5})[S.step]();
+  ({0:step0,1:step1,2:step2,3:step3,4:step4,5:step5})[S.step]();
 }
 
 // ideas start collapsed; opening one category closes whichever was open
@@ -290,6 +322,16 @@ $('#ideas').addEventListener('click',e=>{
 });
 // cross off an idea once it has been entered as an area
 function markIdeas(){const have=cats().map(c=>c.name.trim().toLowerCase()); document.querySelectorAll('#ideas span,#ideas i').forEach(x=>x.classList.toggle('used',have.includes(x.textContent.toLowerCase())));}
+function step0(){
+  main.innerHTML=`<div class="npane"><h1>First Name:</h1>
+    <input type="text" class="fname" id="fname" value="${esc(S.name)}" maxlength="30" autocomplete="given-name" autocapitalize="words" spellcheck="false" aria-label="First name"></div>
+  ${foot('Next')}`;
+  const f=$('#fname'); f.focus(); f.setSelectionRange(f.value.length,f.value.length); nameNext();
+}
+function nameNext(){const n=main.querySelector('.foot .btn'); if(n) n.classList.toggle('faint',!(S.name||'').trim());}
+// the board's title and the downloaded file's name: "Dan's 2027 Goal Board"
+function boardTitle(){const n=(S.name||'').trim(); return (n?n+(/s$/i.test(n)?'’':'’s')+' ':'')+S.year+' Goal Board';}
+function fileBase(){return boardTitle().replace(/’/g,"'").replace(/[\/\\:*?"<>|]/g,'').trim();}
 function areaRow(c){return `<input type="text" class="area" maxlength="28" data-id="${c.id}" value="${esc(c.name)}" aria-label="Area of life">`;}
 function step1(){
   if(!S.cats.length||(S.cats[S.cats.length-1].name.trim()&&S.cats.length<MAXA)) S.cats.push(blankCat());
@@ -375,24 +417,57 @@ function ratingsRef(){
     return `<div class="rrow"><div class="rtop"><span>${esc(c.name.trim())}</span><b>${sc||''}</b></div><div class="rbar">${sc?`<i style="--h:${h};width:${sc*10}%"></i>`:''}</div></div>`;};
   return `<div class="rref"><p class="rlabel">Your ratings</p><div class="rcols"><div>${list.slice(0,half).map(row).join('')}</div><div>${list.slice(half).map(row).join('')}</div></div></div>`;
 }
+// Step 1 pick an email, step 2 download. Both stay greyed out until every goal has a picture.
+const MAIL_OPTS=[['gmail','Gmail'],['outlook','Outlook (work or school)'],['outlookcom','Outlook.com (personal)'],['yahoo','Yahoo Mail'],['app','Apple Mail or another mail app'],['none','Just download it']];
+let lastAll=null;
+function allPics(){const g=goals(); return g.length>0&&g.every(x=>x.img);}
+function sendBlock(){
+  const on=allPics();
+  return `<div class="send ${on?'':'off'}" id="send">
+    <div class="srow"><span class="snum">1</span><select id="mail" ${on?'':'disabled'} aria-label="Choose your email">
+      <option value="" ${S.mail?'':'selected'} disabled>Choose your email</option>
+      ${MAIL_OPTS.map(o=>`<option value="${o[0]}" ${S.mail===o[0]?'selected':''}>${o[1]}</option>`).join('')}
+    </select></div>
+    <div class="srow"><span class="snum">2</span><button class="btn" id="png" ${on&&S.mail?'':'disabled'}>Download</button><button class="txt sprint" id="print">Print</button></div>
+    ${on?'':'<p class="shint">Add a picture to each goal first</p>'}
+  </div>`;
+}
+// the highlight ring sits on whatever the next step is
+function refreshSend(){
+  const on=allPics(), m=$('#mail'), d=$('#png'); if(!m||!d) return;
+  d.disabled=!(on&&S.mail);
+  m.classList.toggle('ring',on&&!S.mail);
+  d.classList.toggle('ring',on&&!!S.mail&&!S.sent);
+}
+function composeUrl(kind,base,body){
+  const to=encodeURIComponent(EMAIL_TO), su=encodeURIComponent(base), bo=encodeURIComponent(body);
+  return {gmail:`https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${su}&body=${bo}`,
+    outlook:`https://outlook.office.com/mail/deeplink/compose?to=${to}&subject=${su}&body=${bo}`,
+    outlookcom:`https://outlook.live.com/mail/0/deeplink/compose?to=${to}&subject=${su}&body=${bo}`,
+    yahoo:`https://compose.mail.yahoo.com/?to=${to}&subject=${su}&body=${bo}`,
+    app:`mailto:${EMAIL_TO}?subject=${su}&body=${bo}`}[kind];
+}
 function step5(){
   const t=tiles();
   if(!goals().length){main.innerHTML=`<h1>Build your goal board</h1><p>Write at least one goal first.</p>${foot()}`; return;}
   const L=layout(t.length);
   main.innerHTML=`<h1>Build your goal board</h1>
   <p class="q">Add one picture for each goal. Pick the one that makes it feel like it already happened. Drag a picture to reposition it.</p>
-  <label class="namef">Name on the board<input type="text" id="bname" value="${esc(S.name)}" maxlength="40"></label>
-  <div class="tools"><button class="btn2" id="png">Download picture</button><button class="btn" id="print">Print</button></div>
   <div class="boardwrap"><div class="board" id="board">
-    <div class="bhead"><div class="bn" id="bn">${esc(S.name)}</div><span>${S.year}</span></div>
+    <div class="bhead"><div class="bn" id="bn">${esc(boardTitle())}</div></div>
     <div class="grid c${L.cols}" style="grid-template-columns:repeat(${L.cols},1fr)">
     ${t.map((x,i)=>{const sp=(i===t.length-1&&L.span>1)?` style="grid-column:span ${L.span}"`:'';
       const g=x.g, q='https://www.google.com/search?udm=2&q='+encodeURIComponent(g.text.trim().slice(0,120));
       return g.img?`<figure class="tile ${target===g.id?'sel':''}" data-id="${g.id}"${sp}><div class="pic"><img src="${g.img}" alt="" draggable="false" style="object-position:${g.px}% ${g.py}%"></div><figcaption>${esc(g.text.trim())}</figcaption><div class="ov"><button data-act="pick">Change</button><button data-act="rm">Remove</button></div></figure>`
         :`<figure class="tile empty ${target===g.id?'sel':''}" data-id="${g.id}" tabindex="0"${sp}><div class="t">${esc(g.text.trim())}</div><div class="hint"><div class="tbtns"><button data-act="pick">Add</button><a href="${q}" target="_blank" rel="noopener">Search</a></div><div class="paste">or copy a picture and paste it here</div></div></figure>`;}).join('')}
     </div></div></div>
+  ${sendBlock()}
   ${ratingsRef()}
   <p class="msg" id="msg"></p>${foot()}`;
+  refreshSend();
+  const all=allPics();
+  if(lastAll===false&&all){const m=$('#mail'); setTimeout(()=>{m.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>m.focus({preventScroll:true}),450);},120);}
+  lastAll=all;
 }
 function say(m){const e=$('#msg'); if(e) e.textContent=m||'';}
 function setImage(gid,src){
@@ -422,8 +497,7 @@ async function boardCanvas(){
   x.fillStyle='#fff'; x.fillRect(0,0,W,H);
   const pad=4.1*cq, hh=4.2*cq, gap=1.4*cq; x.textBaseline='alphabetic';
   x.font=`600 ${3.4*cq}px "Avenir Next Condensed","Arial Narrow",${sans}`;
-  const nm=(S.name||'').toUpperCase().split('').join(' '); x.fillStyle='#1d1d1f'; x.fillText(nm,pad,pad+3.3*cq);
-  x.fillStyle='#4a57b8'; const yw=x.measureText(String(S.year)).width; x.fillText(String(S.year),W-pad-yw,pad+3.3*cq);
+  const nm=boardTitle().toUpperCase().split('').join('\u200A'); x.fillStyle='#1d1d1f'; x.fillText(nm,pad,pad+3.3*cq);
   const t=tiles(),L=layout(t.length),top=pad+hh+1.6*cq,gw=W-2*pad,gh=H-pad-top,cw=(gw-gap*(L.cols-1))/L.cols,ch=(gh-gap*(L.rows-1))/L.rows;
   const load=src=>new Promise(r=>{const im=new Image(); im.onload=()=>r(im); im.onerror=()=>r(null); im.src=src;});
   for(let i=0;i<t.length;i++){
@@ -451,6 +525,7 @@ main.addEventListener('click',async e=>{
   if(b.dataset.r){rateMove(+b.dataset.r); return;}
   if(b.dataset.go){
     const n=S.step+ +b.dataset.go;
+    if(S.step===0) S.name=(S.name||'').trim();
     if(S.step===1) S.cats=cats();
     if(S.step===4) S.goals=S.goals.filter((g,i)=>i<4||g.text.trim());
     return go(n);
@@ -460,7 +535,23 @@ main.addEventListener('click',async e=>{
   if(b.id==='addgoal'){const g={id:id(),text:'',img:'',px:50,py:50}; S.goals.push(g); save(); $('#goals').insertAdjacentHTML('beforeend',goalBox(g,S.goals.length-1)); $('#goals').lastElementChild.querySelector('textarea').focus(); return;}
   if(b.classList.contains('x')){S.goals=S.goals.filter(g=>g.id!==b.parentNode.dataset.id); save(); step4(); return;}
   if(b.id==='print'){window.print(); return;}
-  if(b.id==='png'){download(await boardCanvas(),'goal-board-'+S.year+'.png'); return;}
+  if(b.id==='png'){
+    if(!allPics()||!S.mail) return;
+    const kind=S.mail, base=fileBase(), cP=boardCanvas(), blobP=cP.then(c=>new Promise(r=>c.toBlob(r,'image/png')));
+    let clip=Promise.resolve(false);   // copy the picture too, so it can be pasted straight into the email
+    if(kind!=='none'){try{if(navigator.clipboard&&window.ClipboardItem) clip=navigator.clipboard.write([new ClipboardItem({'image/png':blobP})]).then(()=>true,()=>false);}catch(x){}}
+    download(await cP,base+'.png');
+    S.sent=true; save(); refreshSend();
+    if(kind==='none'){say('Your goal board downloaded to your Downloads folder.'); return;}
+    const copied=await clip, pk=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)?'Cmd+V':'Ctrl+V';
+    const n=(S.name||'').trim(), body='Hi Dan,\n\nHere is my '+S.year+' goal board.\n\n'+(copied?'[Paste your goal board here]':'[Attach "'+base+'.png" from your Downloads]')+'\n\n'+n;
+    const url=composeUrl(kind,base,body), how=copied?'paste it in ('+pk+') or attach the download':'attach it from your Downloads';
+    if(kind==='app'){const a=document.createElement('a'); a.href=url; a.click(); say('Your goal board downloaded'+(copied?' and is copied':'')+'. In the email that opens, '+how+', then press Send.'); return;}
+    const w=window.open(url,'_blank'); if(w){try{w.opener=null;}catch(x){}}
+    const label=MAIL_OPTS.find(o=>o[0]===kind)[1].replace(/ \(.*\)/,'');
+    const msg=$('#msg'); if(msg) msg.innerHTML='Your goal board downloaded'+(copied?' and is copied':'')+'. In the '+esc(label)+' tab'+(w?' that opened':'')+', '+how+', then press Send.'+(w?'':' <a href="'+esc(url)+'" target="_blank" rel="noopener">Open the email</a>');
+    return;
+  }
   const fig=b.closest('figure'); if(fig&&fig.dataset.id){
     if(e.target.closest('a')) {target=fig.dataset.id; main.querySelectorAll('.tile').forEach(t=>t.classList.toggle('sel',t===fig)); return;}
     target=fig.dataset.id;
@@ -482,6 +573,7 @@ main.addEventListener('keydown',e=>{
   e.preventDefault(); const nx=e.target.nextElementSibling;
   if(nx&&nx.classList.contains('area')) nx.focus(); else if(e.target.value.trim()) addArea();
 });
+main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fname'){e.preventDefault(); S.name=(S.name||'').trim(); go(1);}});
 main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rbox'){e.preventDefault(); rateMove(1);}});
 main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('figure.empty')){target=e.target.dataset.id; $('#file').value=''; $('#file').click();}});
 main.addEventListener('input',e=>{
@@ -489,7 +581,8 @@ main.addEventListener('input',e=>{
   if(t.classList.contains('area')){const c=S.cats.find(c=>c.id===t.dataset.id); if(c) c.name=t.value; faintNext();}
   else if(t.id==='rbox'){t.value=t.value.replace(/\D/g,'').slice(0,2); const c=cats()[S.rateIdx], n=parseInt(t.value,10); if(c) c.score=(n>=1&&n<=10)?n:null; say('');}
   else if(t.tagName==='TEXTAREA'){const g=S.goals.find(g=>g.id===t.parentNode.dataset.id); if(g) g.text=t.value;}
-  else if(t.id==='bname'){S.name=t.value; $('#bn').textContent=t.value;}
+  else if(t.id==='fname'){S.name=t.value; nameNext();}
+  else if(t.id==='mail'){S.mail=t.value; S.sent=false; refreshSend(); say(''); const d=$('#png'); if(d&&!d.disabled) setTimeout(()=>d.focus({preventScroll:true}),0);}
   save();
 });
 main.addEventListener('focusout',e=>{if(S.step===1&&e.target.classList&&e.target.classList.contains('area')) setTimeout(markIdeas,0);});
@@ -525,11 +618,11 @@ main.addEventListener('pointerup',endDrag); main.addEventListener('pointercancel
 
 let armed=0;
 $('#clear').addEventListener('click',e=>{
-  if(Date.now()-armed<4000){try{localStorage.removeItem(KEY);}catch(x){} try{history.replaceState(null,'',location.pathname+location.search);}catch(x){} try{location.reload();}catch(x){} S.cats=[]; S.goals=[0,1,2,3].map(()=>({id:id(),text:'',img:'',px:50,py:50})); S.name=''; S.step=1; render(); return;}
+  if(Date.now()-armed<4000){try{localStorage.removeItem(KEY);}catch(x){} try{history.replaceState(null,'',location.pathname+location.search);}catch(x){} try{location.reload();}catch(x){} S.cats=[]; S.goals=[0,1,2,3].map(()=>({id:id(),text:'',img:'',px:50,py:50})); S.name=''; S.step=0; render(); return;}
   armed=Date.now(); e.target.textContent='Click again to clear'; setTimeout(()=>{e.target.textContent='Clear';},4000);
 });
-window.addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1),10); if(n>=1&&n<=5&&n!==S.step) go(n);});
-{const n=parseInt(location.hash.slice(1),10); if(n>=1&&n<=5) S.step=n;}
+window.addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1),10); if(n>=0&&n<=5&&n!==S.step) go(n);});
+{const n=parseInt(location.hash.slice(1),10); if(n>=0&&n<=5) S.step=n;}
 S.year=now.getMonth()>=8?now.getFullYear()+1:now.getFullYear();
 S.cats.forEach(c=>{if(c.score===undefined) c.score=null;});
 setTheme(theme);
