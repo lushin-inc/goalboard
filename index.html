@@ -12,17 +12,38 @@
 }
 :root{--dot:#cfcfcb;--rail:#d6d6d2;--tiny:#b9b9b5;color-scheme:light}
 html[data-theme=dark]{--page:#161617;--sheet:#1f1f21;--ink:#f2f2f2;--gray:#a1a1a6;--line:#343437;--accent:#96a1f2;--soft:#26283a;--dot:#4a4a4f;--rail:#3a3a3e;--tiny:#6c6c72;color-scheme:dark}
-html[data-theme=dark] .btn,html[data-theme=dark] .num.on::before{color:#111}
+html[data-theme=dark] .num.on::before{color:#111}
+html[data-theme=dark] .btn{background:#58585c}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--page);color:var(--ink);font:17px/1.5 var(--sans)}
 .wrap{max-width:720px;margin:0 auto;padding:20px 16px 80px}
-.top{display:flex;align-items:flex-start;gap:8px;margin:4px 0 20px}
-nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.top{display:flex;justify-content:flex-end;margin:0 0 8px}
 #theme{flex:none;background:none;border:0;padding:8px;margin:-1px -8px 0 0;color:var(--gray);line-height:0;border-radius:8px}
 #theme:hover{color:var(--ink)}
-nav a{font:600 13px/1 var(--frame);letter-spacing:.09em;text-transform:uppercase;color:var(--gray);text-decoration:none;padding:10px 10px 10px 0;margin-right:10px;border-bottom:2px solid transparent}
-nav a.on{color:var(--ink);border-color:var(--accent)}
+#areas{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+#ideas{margin:22px 4px 0;font-size:14px;color:var(--gray);line-height:1.9}
+#ideas b{display:block;font-weight:600;color:var(--ink)}
+#ideas i{display:block;font-style:normal;font-weight:600;margin-top:4px}
+#ideas span{display:block}
+#ideas .cols{align-items:start}
+#ideas .cat{display:block;width:100%;background:rgba(58,58,60,.25);border:0;border-radius:10px;padding:7px 8px;font:inherit;font-weight:500;color:#fff;text-align:center;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s}
+#ideas .cat:hover{background:rgba(58,58,60,.4)}
+#ideas .cat[aria-expanded=true]{background:#3a3a3c}
+html[data-theme=dark] #ideas .cat{background:rgba(120,120,126,.3)}
+html[data-theme=dark] #ideas .cat:hover{background:rgba(120,120,126,.45)}
+html[data-theme=dark] #ideas .cat[aria-expanded=true]{background:#58585c}
+#ideas .cat i,#ideas .cat[aria-expanded=true] i{margin:0;color:#fff;font-weight:500}
+#ideas .cat i.used{opacity:1}
+#ideas .cat:has(i.used){opacity:.55}
+#ideas .items{padding:8px 4px 6px 12px;text-align:left}
+#ideas span.used,#ideas i.used{text-decoration:line-through;opacity:.5}
+#ideas .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 16px;max-width:620px}
+@media (max-width:480px){#ideas .cols{grid-template-columns:repeat(2,1fr)}}
+.hint1{font-size:14px;margin-bottom:10px}
+#areas .area{border:1px solid var(--line);border-radius:8px;padding:9px 12px;max-width:340px}
+#areas .area:focus{border-color:var(--accent)}
+#addarea{display:block;margin-top:6px}
 .sheet{background:var(--sheet);border-radius:14px;padding:28px 26px 30px}
 @media (max-width:480px){.sheet{padding:22px 16px 24px}}
 h1{font:600 22px/1.25 var(--frame);letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px}
@@ -34,7 +55,7 @@ input[type=text]:focus,textarea:focus,input[type=number]:focus{border-color:var(
 ::placeholder{color:var(--gray);opacity:.65}
 textarea{resize:vertical;min-height:84px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:block;margin:0 0 12px;line-height:1.45}
 button{font:inherit;color:inherit;cursor:pointer}
-.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px 22px;font-weight:600}
+.btn{background:#3a3a3c;color:#fff;border:0;border-radius:10px;padding:12px 22px;font-weight:600}
 .btn2{background:transparent;border:1px solid var(--line);border-radius:10px;padding:11px 18px}
 .txt{background:none;border:0;padding:6px 0;color:var(--accent);text-decoration:none}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:30px;flex-wrap:wrap}
@@ -56,7 +77,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wheel.draw .fill{animation:fade .8s 1.1s both}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-.year{width:4.2em!important;display:inline-block;text-align:center;font-weight:600;padding:2px 0!important}
 .goal{position:relative}
 .goal:nth-child(n+5) textarea{padding-right:84px}
 .goal .x{position:absolute;right:8px;top:6px;background:none;border:0;color:var(--gray);font-size:14px;opacity:0;padding:6px}
@@ -91,24 +111,50 @@ button{font:inherit;color:inherit;cursor:pointer}
 @page{size:letter portrait;margin:0}
 @media print{
   body{background:#fff}
-  nav,.top,.foot,.tools,.namef,.msg,h1,.q,.hint,.ov,.clear{display:none!important}
+  .top,#ideas,.foot,.tools,.namef,.msg,h1,.q,.hint,.ov,.clear{display:none!important}
   .wrap,.sheet{max-width:none;padding:0;margin:0;border-radius:0;background:#fff}
   .boardwrap{max-width:none;width:8.5in}
   .board{width:8.5in;height:11in;border:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .tile.sel{outline:0}
 }
-.clear{display:block;margin:26px auto 0;background:none;border:0;color:var(--gray);font-size:14px}
+.clear{display:block;margin:18px 0 0;padding:6px 4px;background:none;border:0;color:var(--gray);font-size:14px}
+
+/* rating, one area at a time */
+.rpane{min-height:240px}
+.rin{animation:rin .22s ease-out both}
+@keyframes rin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rin{animation:none}}
+.rcount{font-size:14px;color:var(--gray);margin:0 0 10px}
+.rpane h1.rname{font-size:30px;margin:0 0 20px}
+input[type=text].rbox{display:block;width:120px;text-align:center;font-size:40px;font-weight:600;padding:12px 0;border:1px solid var(--line);border-radius:12px}
+input[type=text].rbox:focus{border-color:var(--accent)}
+.rhint{font-size:14px;color:var(--gray);margin:12px 0 0;line-height:1.6}
+.txt.dl{color:var(--gray)}
+.txt.dl:hover{color:var(--ink)}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><nav id="nav"></nav><button id="theme" aria-label="Switch between light and dark" title="Light / dark"></button></div>
+  <div class="top"><button id="theme" aria-label="Switch between light and dark" title="Light / dark"></button></div>
   <main class="sheet" id="main"></main>
-  <button class="clear" id="clear">Clear everything and start over</button>
+  <button class="clear" id="clear">Clear</button>
+  <div id="ideas" hidden></div>
 </div>
 <input type="file" id="file" accept="image/*" hidden>
 
 <script>
+// Ideas shown under the first page: eight categories, four per row (two per row on a phone),
+// each with specific ideas under it. Edit the names or lists here.
+const IDEAS=[
+  ['Health',['Fitness','Meal Prep','Cooking','Weight','Sleep','Energy','Mental health']],
+  ['Spirit',['Faith','Prayer','Church','Service','Gratitude','Quiet time']],
+  ['Relationships',['Marriage','Relationship','Date nights','Parenting','Kids','Parents','Family time']],
+  ['Social',['Friends','Community','Hosting']],
+  ['Career',['Income','Prospecting','Pipeline','Selling Skills','Promotion']],
+  ['Finances',['Savings','Debt','Investing','Budget','Giving','Retirement']],
+  ['Growth',['Reading','Learning','Skills','Leadership','Habits']],
+  ['Fun',['Hobbies','Travel','Rest','Home','Adventure','Sports']]
+];
 const KEY='goal-wheel-v2', STEPS=['Areas','Ratings','Wheel','Goals','Board'], MAXA=12;
 const $=s=>document.querySelector(s), main=$('#main');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -164,40 +210,70 @@ function svgToImage(svg){return new Promise((res,rej)=>{const im=new Image(); im
 function download(canvas,name){canvas.toBlob(b=>{const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);},'image/png');}
 
 /* ---------- steps ---------- */
-function go(n){S.step=Math.max(1,Math.min(5,n)); save(); if(location.hash!=='#'+S.step) history.replaceState(null,'','#'+S.step); render(); window.scrollTo(0,0);}
+function go(n){const from=S.step; S.step=Math.max(1,Math.min(5,n)); if(S.step===2&&from!==2) S.rateIdx=from>2?cats().length-1:-1; save(); try{if(location.hash!=='#'+S.step) history.replaceState(null,'','#'+S.step);}catch(e){} render(); window.scrollTo(0,0);}
 function foot(nextLabel){return `<div class="foot">${S.step>1?'<button class="btn2" data-go="-1">Back</button>':'<span></span>'}${S.step<5?`<button class="btn" data-go="1">${nextLabel||'Next'}</button>`:''}</div>`;}
 function render(){
-  $('#nav').innerHTML=STEPS.map((s,i)=>`<a href="#${i+1}" class="${S.step===i+1?'on':''}">${i+1} ${s}</a>`).join('');
+  const box=$('#ideas'); box.hidden=S.step!==1;
+  if(!box.innerHTML) box.innerHTML='<b>Ideas:</b><div class="cols">'+IDEAS.map(g=>'<div class="grp"><button class="cat" aria-expanded="false"><i>'+esc(g[0])+'</i></button><div class="items" hidden>'+g[1].map(x=>'<span>'+esc(x)+'</span>').join('')+'</div></div>').join('')+'</div>';
   ({1:step1,2:step2,3:step3,4:step4,5:step5})[S.step]();
 }
 
+// ideas start collapsed; opening one category closes whichever was open
+$('#ideas').addEventListener('click',e=>{
+  const b=e.target.closest('.cat'); if(!b) return; const open=b.getAttribute('aria-expanded')==='true';
+  document.querySelectorAll('#ideas .cat').forEach(c=>{c.setAttribute('aria-expanded','false'); c.nextElementSibling.hidden=true;});
+  if(!open){b.setAttribute('aria-expanded','true'); b.nextElementSibling.hidden=false;}
+});
+// cross off an idea once it has been entered as an area
+function markIdeas(){const have=cats().map(c=>c.name.trim().toLowerCase()); document.querySelectorAll('#ideas span,#ideas i').forEach(x=>x.classList.toggle('used',have.includes(x.textContent.toLowerCase())));}
 function areaRow(c){return `<input type="text" class="area" maxlength="28" data-id="${c.id}" value="${esc(c.name)}" aria-label="Area of life">`;}
 function step1(){
-  while(S.cats.length<8) S.cats.push(blankCat());
-  main.innerHTML=`<h1>Write the areas of life that matter to you</h1>
-  <p class="q">Eight works well. Leave a line empty if you do not need it.</p>
+  if(!S.cats.length) S.cats.push(blankCat());
+  main.innerHTML=`<h1>8 Areas of life that matter to me:</h1>
+  <p class="q hint1">Type something, press <b style="font-weight:600">Enter</b> to add another</p>
   <div id="areas">${S.cats.map(areaRow).join('')}</div>
-  ${S.cats.length<MAXA?'<button class="txt" id="addarea">Add another area</button>':''}
+  ${S.cats.length<MAXA?'<button class="txt" id="addarea">Add</button>':''}
   ${foot('Next')}`;
+  markIdeas();
 }
 function step2(){
-  if(!cats().length){main.innerHTML=`<h1>Rate where each area is right now</h1><p>Write your areas first.</p>${foot('Next')}`; return;}
-  main.innerHTML=`<h1>Rate where each area is right now</h1>
-  <div class="ends"><span>1 is not great at all</span><span>10 is going great</span></div>
-  ${cats().map(c=>`<div class="rate" data-id="${c.id}"><div class="rl">${esc(c.name)}</div><div class="nums" role="radiogroup" aria-label="${esc(c.name)}">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button role="radio" aria-checked="${c.score===n}" class="num ${c.score===n?'on':''}" data-n="${n}" aria-label="${n}">${n}</button>`).join('')}</div></div>`).join('')}
-  ${foot('See my wheel')}`;
+  const list=cats();
+  if(!list.length){main.innerHTML=`<h1>Rate where each area is right now</h1><p>Write your areas first.</p>${foot('Next')}`; return;}
+  if(S.rateIdx==null||S.rateIdx<-1) S.rateIdx=-1;
+  if(S.rateIdx>=list.length) S.rateIdx=list.length-1;
+  const rfoot='<div class="foot"><button class="btn2" data-r="-1">Back</button><button class="btn" data-r="1">Next</button></div>';
+  if(S.rateIdx===-1){
+    main.innerHTML=`<div class="rpane rin"><h1>Rate from 1 to 10, based on where each area is right now</h1>
+    <p class="rhint">1 is not great at all<br>10 is going great</p></div>${rfoot}`;
+    return;
+  }
+  const c=list[S.rateIdx];
+  main.innerHTML=`<div class="rpane rin"><p class="rcount">${S.rateIdx+1} of ${list.length}</p>
+    <h1 class="rname">${esc(c.name)}</h1>
+    <input type="text" class="rbox" id="rbox" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" value="${c.score==null?'':c.score}" aria-label="Rating for ${esc(c.name)}, 1 to 10">
+    <p class="rhint">1 is not great at all, 10 is going great</p><p class="msg" id="msg"></p></div>${rfoot}`;
+  const box=$('#rbox'); box.focus(); box.select();
+}
+// move through the rating screens; past the first goes back to the areas, past the last goes on to the wheel
+function rateMove(d){
+  const list=cats();
+  if(d>0&&S.rateIdx>=0){const box=$('#rbox'), v=box?box.value.trim():''; if(v&&!(+v>=1&&+v<=10)){say('Type a number from 1 to 10'); box.focus(); box.select(); return;}}
+  S.rateIdx+=d;
+  if(S.rateIdx<-1){S.rateIdx=-1; return go(1);}
+  if(S.rateIdx>=list.length){S.rateIdx=list.length-1; return go(3);}
+  save(); step2(); window.scrollTo(0,0);
 }
 function drawWheel(cls){$('#wheelbox').innerHTML=wheelSVG(wcats(),PAL[theme],cls);}
 function step3(){
   if(!rated()){main.innerHTML=`<h1>Your wheel</h1><p>Rate at least three areas to see your wheel.</p>${foot()}`; return;}
   main.innerHTML=`<h1>Your wheel</h1>
   <div id="wheelbox"></div>
-  <div class="foot"><button class="btn2" data-go="-1">Back</button><button class="txt" id="savewheel">Save wheel as a picture</button><button class="btn" data-go="1">Write my goals</button></div>`;
+  <div class="foot"><button class="btn2" data-go="-1">Back</button><button class="txt dl" id="savewheel">Download</button><button class="btn" data-go="1">Next</button></div>`;
   drawWheel('draw');
 }
 function goalBox(g,i){return `<div class="goal" data-id="${g.id}"><textarea aria-label="Goal ${i+1}">${esc(g.text)}</textarea>${i>3?'<button class="x" title="Remove this goal">Remove</button>':''}</div>`;}
 function step4(){
-  main.innerHTML=`<h1>Write your goals for <input type="number" class="year" id="year" value="${S.year}" min="2024" max="2100" aria-label="Year"></h1>
+  main.innerHTML=`<h1>Write your goals for ${S.year}</h1>
   <p class="q">It is the end of the year and you are telling someone how well it went. Write each thing as if it already happened. Make it clear enough that you will know whether you hit it.</p>
   <div id="goals">${S.goals.map(goalBox).join('')}</div>
   <button class="btn2" id="addgoal">Add goal</button>
@@ -280,15 +356,15 @@ async function boardCanvas(){
 /* ---------- events ---------- */
 main.addEventListener('click',async e=>{
   const b=e.target.closest('button,figure.empty'); if(!b) return;
+  if(b.dataset.r){rateMove(+b.dataset.r); return;}
   if(b.dataset.go){
     const n=S.step+ +b.dataset.go;
     if(S.step===1) S.cats=cats();
     if(S.step===4) S.goals=S.goals.filter((g,i)=>i<4||g.text.trim());
     return go(n);
   }
-  if(b.dataset.n){const row=b.closest('.rate'),c=S.cats.find(c=>c.id===row.dataset.id); const n=+b.dataset.n; c.score=c.score===n?null:n; row.querySelectorAll('.num').forEach(x=>{const on=+x.dataset.n===c.score; x.classList.toggle('on',on); x.setAttribute('aria-checked',on);}); save(); return;}
   if(b.id==='savewheel'){const im=await svgToImage(wheelSVG(wcats(),PAL.light)),c=document.createElement('canvas'); c.width=c.height=1400; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,1400,1400); x.drawImage(im,40,40,1320,1320); download(c,'my-wheel.png'); return;}
-  if(b.id==='addarea'){if(S.cats.length<MAXA){S.cats.push(blankCat()); save(); step1(); main.querySelector('.area:last-of-type').focus();} return;}
+  if(b.id==='addarea'){addArea(); return;}
   if(b.id==='addgoal'){const g={id:id(),text:'',img:'',px:50,py:50}; S.goals.push(g); save(); $('#goals').insertAdjacentHTML('beforeend',goalBox(g,S.goals.length-1)); $('#goals').lastElementChild.querySelector('textarea').focus(); return;}
   if(b.classList.contains('x')){S.goals=S.goals.filter(g=>g.id!==b.parentNode.dataset.id); save(); step4(); return;}
   if(b.id==='print'){window.print(); return;}
@@ -300,18 +376,34 @@ main.addEventListener('click',async e=>{
     $('#file').value=''; $('#file').click();
   }
 });
+function addArea(){
+  const last=S.cats[S.cats.length-1];
+  if(last&&last.name.trim()&&S.cats.length<MAXA){S.cats.push(blankCat()); save(); step1();}
+  main.querySelector('.area:last-of-type').focus();
+}
+main.addEventListener('mousedown',e=>{if(e.target.closest('.foot button')) e.preventDefault();});
+// keep the box focused while Add is pressed, so an empty extra box is not removed mid-click
+main.addEventListener('mousedown',e=>{if(e.target.id==='addarea') e.preventDefault();});
+// Enter moves to the next box; on the last box it adds one
+main.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing||!e.target.classList||!e.target.classList.contains('area')) return;
+  e.preventDefault(); const nx=e.target.nextElementSibling;
+  if(nx&&nx.classList.contains('area')) nx.focus(); else if(e.target.value.trim()) addArea();
+});
+main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rbox'){e.preventDefault(); rateMove(1);}});
 main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('figure.empty')){target=e.target.dataset.id; $('#file').value=''; $('#file').click();}});
 main.addEventListener('input',e=>{
   const t=e.target;
   if(t.classList.contains('area')){const c=S.cats.find(c=>c.id===t.dataset.id); if(c) c.name=t.value;}
+  else if(t.id==='rbox'){t.value=t.value.replace(/\D/g,'').slice(0,2); const c=cats()[S.rateIdx], n=parseInt(t.value,10); if(c) c.score=(n>=1&&n<=10)?n:null; say('');}
   else if(t.tagName==='TEXTAREA'){const g=S.goals.find(g=>g.id===t.parentNode.dataset.id); if(g) g.text=t.value;}
-  else if(t.id==='year'){const y=parseInt(t.value,10); if(y>2000&&y<2200) S.year=y;}
   else if(t.id==='bname'){S.name=t.value; $('#bn').textContent=t.value;}
   save();
 });
+main.addEventListener('focusout',e=>{if(S.step===1&&e.target.classList&&e.target.classList.contains('area')) setTimeout(markIdeas,0);});
 // an extra line left empty removes itself
 main.addEventListener('focusout',e=>{
-  const t=e.target; if(S.step!==1||!t.classList||!t.classList.contains('area')||t.value.trim()||S.cats.length<=8) return;
+  const t=e.target; if(S.step!==1||!t.classList||!t.classList.contains('area')||t.value.trim()||S.cats.length<=1) return;
   setTimeout(()=>{if(S.step!==1||document.activeElement===t) return; S.cats=S.cats.filter(c=>c.id!==t.dataset.id); save();
     const f=document.activeElement, fid=f&&f.classList&&f.classList.contains('area')?f.dataset.id:null; step1(); if(fid){const n=main.querySelector('.area[data-id="'+fid+'"]'); if(n) n.focus();}},0);
 });
@@ -341,11 +433,12 @@ main.addEventListener('pointerup',endDrag); main.addEventListener('pointercancel
 
 let armed=0;
 $('#clear').addEventListener('click',e=>{
-  if(Date.now()-armed<4000){try{localStorage.removeItem(KEY);}catch(x){} location.hash=''; location.reload(); return;}
-  armed=Date.now(); e.target.textContent='Click again to clear everything'; setTimeout(()=>{e.target.textContent='Clear everything and start over';},4000);
+  if(Date.now()-armed<4000){try{localStorage.removeItem(KEY);}catch(x){} try{history.replaceState(null,'',location.pathname+location.search);}catch(x){} try{location.reload();}catch(x){} S.cats=[]; S.goals=[0,1,2,3].map(()=>({id:id(),text:'',img:'',px:50,py:50})); S.name=''; S.step=1; render(); return;}
+  armed=Date.now(); e.target.textContent='Click again to clear'; setTimeout(()=>{e.target.textContent='Clear';},4000);
 });
 window.addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1),10); if(n>=1&&n<=5&&n!==S.step) go(n);});
 {const n=parseInt(location.hash.slice(1),10); if(n>=1&&n<=5) S.step=n;}
+S.year=now.getMonth()>=8?now.getFullYear()+1:now.getFullYear();
 S.cats.forEach(c=>{if(c.score===undefined) c.score=null;});
 setTheme(theme);
 render();
