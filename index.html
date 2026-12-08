@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Goal Wheel</title>
+<title>Goal Board Creator</title>
 <style>
 :root{
   --page:#F1F1EF; --sheet:#fff; --ink:#1d1d1f; --gray:#6e6e73; --line:#e2e2de; --accent:#4a57b8; --soft:#eceef8;
@@ -25,19 +25,6 @@ body{margin:0;background:var(--page);color:var(--ink);font:17px/1.5 var(--sans)}
 #ideas{margin:22px 4px 0;font-size:14px;color:var(--gray);line-height:1.9}
 #ideas b{display:block;font-weight:600;color:var(--ink)}
 #ideas i{display:block;font-style:normal;font-weight:600;margin-top:4px}
-#ideas span{display:block}
-#ideas .cols{align-items:start}
-#ideas .cat{display:block;width:100%;background:rgba(58,58,60,.25);border:0;border-radius:10px;padding:7px 8px;font:inherit;font-weight:500;color:#fff;text-align:center;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s}
-#ideas .cat:hover{background:rgba(58,58,60,.4)}
-#ideas .cat[aria-expanded=true]{background:#3a3a3c}
-html[data-theme=dark] #ideas .cat{background:rgba(120,120,126,.3)}
-html[data-theme=dark] #ideas .cat:hover{background:rgba(120,120,126,.45)}
-html[data-theme=dark] #ideas .cat[aria-expanded=true]{background:#58585c}
-#ideas .cat i,#ideas .cat[aria-expanded=true] i{margin:0;color:#fff;font-weight:500}
-#ideas .cat i.used{opacity:1}
-#ideas .cat:has(i.used){opacity:.55}
-#ideas .items{padding:8px 4px 6px 12px;text-align:left}
-#ideas span.used,#ideas i.used{text-decoration:line-through;opacity:.5}
 #ideas .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 16px;max-width:620px}
 @media (max-width:480px){#ideas .cols{grid-template-columns:repeat(2,1fr)}}
 .hint1{font-size:14px;margin-bottom:10px}
@@ -102,7 +89,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tile.empty .t{font-weight:600;line-height:1.3}
 .c1 .empty .t{font-size:4cqw}.c2 .empty .t{font-size:3cqw}.c3 .empty .t{font-size:2.2cqw}
 .tile .hint{font-size:max(12px,1.9cqw);color:#6e6e73;margin-top:1.4cqw}
-.tile .hint a,.tile .hint button{color:#4a57b8;background:none;border:0;padding:4px 2px;text-decoration:underline;font-size:inherit}
+.tile .tbtns{display:flex;gap:max(6px,1cqw);justify-content:center;flex-wrap:wrap}
+.tile .tbtns a,.tile .tbtns button{display:inline-block;background:#3a3a3c;color:#fff;border:0;border-radius:999px;padding:max(7px,.9cqw) max(14px,2cqw);font:500 max(13px,1.9cqw)/1.2 var(--sans);text-decoration:none;cursor:pointer;transition:background .15s}
+.tile .tbtns a:hover,.tile .tbtns button:hover{background:#1d1d1f}
+.tile .tbtns a{background:#fff;color:#1d1d1f;box-shadow:inset 0 0 0 1px #d2d2cf}
+.tile .tbtns a:hover{background:#fff;box-shadow:inset 0 0 0 1px #1d1d1f}
+.tile .paste{margin-top:max(6px,1cqw)}
 .tile .ov{position:absolute;top:6px;right:6px;display:flex;gap:6px;opacity:0;transition:opacity .15s}
 .tile:hover .ov,.tile:focus-within .ov{opacity:1}
 @media (hover:none){.tile .ov{opacity:1}}
@@ -119,16 +111,68 @@ button{font:inherit;color:inherit;cursor:pointer}
 }
 .clear{display:block;margin:18px 0 0;padding:6px 4px;background:none;border:0;color:var(--gray);font-size:14px}
 
+/* ---------- quieter look: one surface, more space, less chrome ---------- */
+:root{--page:#fbfbfa;--sheet:#fbfbfa;--line:#e4e4e1;--accent:#6b8bd6;--soft:#eef2fb;--gray:#86868b}
+html[data-theme=dark]{--page:#1c1c1e;--sheet:#1c1c1e;--line:#38383b;--accent:#9db4f0;--gray:#98989d}
+body{font-size:17px;letter-spacing:-.005em}
+.wrap{max-width:520px;padding:clamp(48px,13vh,140px) 24px 96px}
+.sheet{background:none;border-radius:0;padding:0}
+.top{position:fixed;top:14px;right:16px;margin:0}
+#theme,.clear{opacity:.3;transition:opacity .2s}
+#theme:hover,#theme:focus-visible,.clear:hover,.clear:focus-visible{opacity:1}
+h1{font:500 28px/1.2 var(--sans);letter-spacing:-.02em;text-transform:none;margin:0 0 28px}
+h2{font:500 15px/1.3 var(--sans);letter-spacing:0;text-transform:none}
+.q{font-size:15px;margin-top:-16px;margin-bottom:28px}
+.btn{border-radius:999px;padding:11px 26px;font-weight:500;transition:opacity .2s}
+.btn.faint{opacity:.25}
+.btn2{border:0;padding:11px 0;color:var(--gray)}
+.btn2:hover{color:var(--ink)}
+.foot{margin-top:44px}
+textarea{border-radius:14px;padding:14px 16px}
+.rate{padding:16px 0}
+.rl{font-weight:500}
+.ends{margin:0 0 8px}
+#areas{gap:0;margin:0}
+#areas .area{border:0;border-radius:0;padding:7px 2px;max-width:none;font-size:20px;letter-spacing:-.01em}
+#areas .area:last-child{border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:14px;transition:border-color .2s}
+#areas .area:last-child:focus{border-color:var(--accent)}
+#areas .area.new{animation:settle .2s ease-out both}
+@keyframes settle{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.hint1{font-size:13px;margin:12px 2px 0;color:var(--gray)}
+#ideas{margin:72px 2px 0;font-size:13px;color:var(--tiny);line-height:2}
+#ideas b,#ideas i{font-weight:400;color:var(--gray)}
+#ideas b{margin-bottom:6px}
+#ideas span{display:block}
+#ideas .cols{align-items:start}
+#ideas .cat{display:block;width:100%;background:rgba(58,58,60,.25);border:0;border-radius:999px;padding:7px 8px;font:inherit;font-weight:500;color:#fff;text-align:center;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s}
+#ideas .cat:hover{background:rgba(58,58,60,.4)}
+#ideas .cat[aria-expanded=true]{background:#3a3a3c}
+html[data-theme=dark] #ideas .cat{background:rgba(120,120,126,.3)}
+html[data-theme=dark] #ideas .cat:hover{background:rgba(120,120,126,.45)}
+html[data-theme=dark] #ideas .cat[aria-expanded=true]{background:#58585c}
+#ideas .cat i,#ideas .cat[aria-expanded=true] i{margin:0;color:#fff;font-weight:500}
+#ideas .cat i.used{opacity:1}
+#ideas .cat:has(i.used){opacity:.55}
+#ideas .items{padding:8px 4px 6px 12px;text-align:left}
+#ideas span.used,#ideas i.used{text-decoration:line-through;opacity:.5}
+#ideas .cols{max-width:none}
+.clear{margin:40px 0 0;padding:6px 2px;font-size:13px}
+.board{border-color:var(--line)}
+@media (max-width:480px){h1{font-size:24px}#areas .area{font-size:18px}}
+@media print{.wrap{padding:0;max-width:none}}
+
 /* rating, one area at a time */
-.rpane{min-height:240px}
+.rpane{min-height:270px}
 .rin{animation:rin .22s ease-out both}
 @keyframes rin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.rin{animation:none}}
-.rcount{font-size:14px;color:var(--gray);margin:0 0 10px}
-.rpane h1.rname{font-size:30px;margin:0 0 20px}
-input[type=text].rbox{display:block;width:120px;text-align:center;font-size:40px;font-weight:600;padding:12px 0;border:1px solid var(--line);border-radius:12px}
+.rpane h1{margin-bottom:18px}
+.rcount{font-size:13px;color:var(--gray);margin:0 0 14px}
+.rpane h1.rname{font-size:40px;letter-spacing:-.025em;margin:0 0 28px}
+input[type=text].rbox{display:block;width:132px;text-align:center;font-size:44px;font-weight:500;letter-spacing:-.02em;padding:14px 0;border:1px solid var(--line);border-radius:18px;transition:border-color .2s}
 input[type=text].rbox:focus{border-color:var(--accent)}
-.rhint{font-size:14px;color:var(--gray);margin:12px 0 0;line-height:1.6}
+.rhint{font-size:13px;color:var(--gray);margin:14px 2px 0;line-height:1.6}
+.rpane .msg{font-size:13px}
 .txt.dl{color:var(--gray)}
 .txt.dl:hover{color:var(--ink)}
 </style>
@@ -176,8 +220,8 @@ const cats=()=>S.cats.filter(c=>c.name.trim());
 const wcats=()=>cats().filter(c=>c.score!==null&&c.score!==undefined); // areas with a rating go on the wheel
 const rated=()=>wcats().length>=3;
 const goals=()=>S.goals.filter(g=>g.text.trim());
-const PAL={light:{ink:'#1d1d1f',ring:'#5a66b5',disc:'#dfe1f1',spoke:'#8088c8',shape:'#4a57b8',bg:'#ffffff'},
-           dark:{ink:'#f2f2f2',ring:'#7c86d6',disc:'#2a2d48',spoke:'#6a73bd',shape:'#96a1f2',bg:'#1f1f21'}};
+const PAL={light:{ink:'#1d1d1f',ring:'#8ea6dd',disc:'#e9eef9',spoke:'#a9bbe6',shape:'#6b8bd6',bg:'#ffffff'},
+           dark:{ink:'#f2f2f2',ring:'#7f95cf',disc:'#262b3a',spoke:'#5d6fa3',shape:'#9db4f0',bg:'#1c1c1e'}};
 // light / dark: light unless the person switches; the choice is remembered. The board is paper and stays white.
 const TKEY='goal-wheel-theme', SUN='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>', MOON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></svg>';
 let theme='light'; try{if(localStorage.getItem(TKEY)==='dark') theme='dark';}catch(e){}
@@ -228,14 +272,15 @@ $('#ideas').addEventListener('click',e=>{
 function markIdeas(){const have=cats().map(c=>c.name.trim().toLowerCase()); document.querySelectorAll('#ideas span,#ideas i').forEach(x=>x.classList.toggle('used',have.includes(x.textContent.toLowerCase())));}
 function areaRow(c){return `<input type="text" class="area" maxlength="28" data-id="${c.id}" value="${esc(c.name)}" aria-label="Area of life">`;}
 function step1(){
-  if(!S.cats.length) S.cats.push(blankCat());
-  main.innerHTML=`<h1>8 Areas of life that matter to me:</h1>
-  <p class="q hint1">Type something, press <b style="font-weight:600">Enter</b> to add another</p>
+  if(!S.cats.length||(S.cats[S.cats.length-1].name.trim()&&S.cats.length<MAXA)) S.cats.push(blankCat());
+  main.innerHTML=`<h1>Eight areas of life that matter to me</h1>
   <div id="areas">${S.cats.map(areaRow).join('')}</div>
-  ${S.cats.length<MAXA?'<button class="txt" id="addarea">Add</button>':''}
+  <p class="hint1">Press Enter to add another</p>
   ${foot('Next')}`;
+  faintNext();
   markIdeas();
 }
+function faintNext(){const n=main.querySelector('.foot .btn'); if(n) n.classList.toggle('faint',!cats().length);}
 function step2(){
   const list=cats();
   if(!list.length){main.innerHTML=`<h1>Rate where each area is right now</h1><p>Write your areas first.</p>${foot('Next')}`; return;}
@@ -298,7 +343,7 @@ function step5(){
     ${t.map((x,i)=>{const sp=(i===t.length-1&&L.span>1)?` style="grid-column:span ${L.span}"`:'';
       const g=x.g, q='https://www.google.com/search?udm=2&q='+encodeURIComponent(g.text.trim().slice(0,120));
       return g.img?`<figure class="tile ${target===g.id?'sel':''}" data-id="${g.id}"${sp}><div class="pic"><img src="${g.img}" alt="" draggable="false" style="object-position:${g.px}% ${g.py}%"></div><figcaption>${esc(g.text.trim())}</figcaption><div class="ov"><button data-act="pick">Change</button><button data-act="rm">Remove</button></div></figure>`
-        :`<figure class="tile empty ${target===g.id?'sel':''}" data-id="${g.id}" tabindex="0"${sp}><div class="t">${esc(g.text.trim())}</div><div class="hint"><button data-act="pick">Add a picture</button> or <a href="${q}" target="_blank" rel="noopener">search for one</a>, copy it, and paste it here</div></figure>`;}).join('')}
+        :`<figure class="tile empty ${target===g.id?'sel':''}" data-id="${g.id}" tabindex="0"${sp}><div class="t">${esc(g.text.trim())}</div><div class="hint"><div class="tbtns"><button data-act="pick">Add</button><a href="${q}" target="_blank" rel="noopener">Search</a></div><div class="paste">or copy a picture and paste it here</div></div></figure>`;}).join('')}
     </div></div></div>
   <p class="msg" id="msg"></p>${foot()}`;
 }
@@ -379,7 +424,7 @@ main.addEventListener('click',async e=>{
 function addArea(){
   const last=S.cats[S.cats.length-1];
   if(last&&last.name.trim()&&S.cats.length<MAXA){S.cats.push(blankCat()); save(); step1();}
-  main.querySelector('.area:last-of-type').focus();
+  const l=main.querySelector('.area:last-of-type'); l.classList.add('new'); l.focus();
 }
 main.addEventListener('mousedown',e=>{if(e.target.closest('.foot button')) e.preventDefault();});
 // keep the box focused while Add is pressed, so an empty extra box is not removed mid-click
@@ -394,7 +439,7 @@ main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rbox'){e.
 main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('figure.empty')){target=e.target.dataset.id; $('#file').value=''; $('#file').click();}});
 main.addEventListener('input',e=>{
   const t=e.target;
-  if(t.classList.contains('area')){const c=S.cats.find(c=>c.id===t.dataset.id); if(c) c.name=t.value;}
+  if(t.classList.contains('area')){const c=S.cats.find(c=>c.id===t.dataset.id); if(c) c.name=t.value; faintNext();}
   else if(t.id==='rbox'){t.value=t.value.replace(/\D/g,'').slice(0,2); const c=cats()[S.rateIdx], n=parseInt(t.value,10); if(c) c.score=(n>=1&&n<=10)?n:null; say('');}
   else if(t.tagName==='TEXTAREA'){const g=S.goals.find(g=>g.id===t.parentNode.dataset.id); if(g) g.text=t.value;}
   else if(t.id==='bname'){S.name=t.value; $('#bn').textContent=t.value;}
@@ -403,7 +448,7 @@ main.addEventListener('input',e=>{
 main.addEventListener('focusout',e=>{if(S.step===1&&e.target.classList&&e.target.classList.contains('area')) setTimeout(markIdeas,0);});
 // an extra line left empty removes itself
 main.addEventListener('focusout',e=>{
-  const t=e.target; if(S.step!==1||!t.classList||!t.classList.contains('area')||t.value.trim()||S.cats.length<=1) return;
+  const t=e.target; if(S.step!==1||!t.classList||!t.classList.contains('area')||t.value.trim()||!t.nextElementSibling) return;
   setTimeout(()=>{if(S.step!==1||document.activeElement===t) return; S.cats=S.cats.filter(c=>c.id!==t.dataset.id); save();
     const f=document.activeElement, fid=f&&f.classList&&f.classList.contains('area')?f.dataset.id:null; step1(); if(fid){const n=main.querySelector('.area[data-id="'+fid+'"]'); if(n) n.focus();}},0);
 });
