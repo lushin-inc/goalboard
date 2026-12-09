@@ -250,10 +250,13 @@ input[type=text].fname:focus{border-color:var(--accent)}
   body.s1 #ideas .items span{break-inside:avoid}
 }
 
-/* every footer: Back, Clear and Next look the same */
-.foot .btn2,.foot .clear{background:#3a3a3c;color:#fff;border:0;border-radius:999px;padding:11px 26px;font:inherit;font-weight:500;opacity:1;margin:0!important;align-self:auto!important}
-html[data-theme=dark] .foot .btn2,html[data-theme=dark] .foot .clear{background:#58585c;color:#fff}
-.foot .btn2:hover,.foot .clear:hover{color:#fff}
+/* every footer: Back, Clear and Next look the same, small and quiet */
+.foot{margin-top:28px}
+.foot .btn,.foot .btn2,.foot .clear{background:rgba(0,0,0,.055);color:var(--ink);border:0;border-radius:999px;padding:7px 16px;font:inherit;font-size:14px;font-weight:500;line-height:1.2;opacity:1;margin:0!important;align-self:auto!important;transition:background .15s,opacity .2s}
+.foot .btn:hover,.foot .btn2:hover,.foot .clear:hover{background:rgba(0,0,0,.1);color:var(--ink)}
+html[data-theme=dark] .foot .btn,html[data-theme=dark] .foot .btn2,html[data-theme=dark] .foot .clear{background:rgba(255,255,255,.09);color:#f5f5f7}
+html[data-theme=dark] .foot .btn:hover,html[data-theme=dark] .foot .btn2:hover,html[data-theme=dark] .foot .clear:hover{background:rgba(255,255,255,.15)}
+.foot .btn.faint{opacity:.35}
 /* areas page: one wide card with eight boxes that fill as areas are added; the ideas sit underneath in two rows */
 html[data-v=E] body.s1{background:#f2f2f0}
 html[data-theme=dark][data-v=E] body.s1{background:#161617}
@@ -272,10 +275,10 @@ html[data-theme=dark] .slot.on{background:rgba(255,255,255,.07)}
 #areas .slot.on .arm{display:flex}
 .slot.new{animation:settle .2s ease-out both}
 @media (min-width:1100px){
-  html[data-v=E] body.s1 .wrap{max-width:1136px;display:flex;flex-direction:column;padding-top:clamp(36px,6vh,64px)}
+  html[data-v=E] body.s1 .wrap{max-width:1008px;display:flex;flex-direction:column;padding-top:clamp(36px,6vh,64px)}
   html[data-v=E] body.s1 main.sheet{padding:40px 48px 34px;margin:0}
   html[data-v=E] body.s1 h1{margin-bottom:24px}
-  html[data-v=E] body.s1 .foot{margin-top:30px}
+  html[data-v=E] body.s1 .foot{margin-top:22px}
   html[data-v=E] .slots{grid-template-columns:repeat(4,1fr)}
   html[data-v=E] body.s1 #ideas{position:static;order:2;width:auto;margin:44px 48px 0;pointer-events:auto}
   html[data-v=E] body.s1 #ideas .lab0{display:block;margin:0 0 8px 2px}
