@@ -58,10 +58,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .num.on::before{background:var(--accent);border-color:var(--accent)}
 .num.on{color:var(--accent);font-weight:600}
 .ends{display:flex;justify-content:space-between;color:var(--gray);font-size:14px;margin:6px 0 4px}
-.wheel{display:block;width:100%;max-width:560px;margin:6px auto 0;height:auto}
-.wheel .shape{stroke-dasharray:1;stroke-dashoffset:0}
-.wheel.draw .shape{animation:draw 1.4s ease-out both}
-.wheel.draw .fill{animation:fade .8s 1.1s both}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .goal{position:relative}
@@ -81,7 +77,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bhead span{font:600 3.4cqw/1.2 var(--frame);letter-spacing:.08em;color:#4a57b8}
 .grid{flex:1;min-height:0;display:grid;gap:1.4cqw;grid-auto-rows:1fr}
 .tile{position:relative;margin:0;min-width:0;min-height:0;display:flex;flex-direction:column;background:#f4f4f1;overflow:hidden;border-radius:.8cqw}
-.tile .pic{flex:1;min-height:0;position:relative}
+.tile .pic{flex:1;min-height:0;position:relative;overflow:hidden}
+.tile.fit .pic{background:#fff}
+.tile.fit img{object-fit:contain;cursor:default}
 .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;cursor:grab;touch-action:none;user-select:none;-webkit-user-drag:none}
 .tile figcaption{flex:none;background:#fff;font-weight:600;line-height:1.25;padding:.9cqw 1cqw 1cqw;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .c1 figcaption{font-size:3cqw}.c2 figcaption{font-size:2.3cqw}.c3 figcaption{font-size:1.75cqw}
@@ -99,11 +97,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tile:hover .ov,.tile:focus-within .ov{opacity:1}
 @media (hover:none){.tile .ov{opacity:1}}
 .tile .ov button{background:rgba(255,255,255,.92);color:#1d1d1f;border:0;border-radius:6px;font-size:12px;padding:5px 8px}
+/* zoom and the drag hint sit at the bottom of the picture and show on hover */
+.tile .zm{position:absolute;right:6px;bottom:6px;display:flex;align-items:center;gap:4px;opacity:0;transition:opacity .15s;pointer-events:none}
+.tile:hover .zm{opacity:1}
+.tile .zm>*{pointer-events:auto}
+.tile.moving .zm{opacity:0}
+.tile.fit .zm{display:none}
+.tile .zm span{background:rgba(0,0,0,.55);color:#fff;border-radius:6px;font-size:12px;padding:5px 8px;margin-right:2px;pointer-events:none}
+.tile .zm button{background:rgba(255,255,255,.92);color:#1d1d1f;border:0;border-radius:6px;font-size:15px;line-height:1;width:26px;height:26px;padding:0}
+@media (hover:none){.tile .zm{opacity:1}.tile .zm span{display:none}}
 .tile.sel{outline:2px solid #4a57b8;outline-offset:-2px}
 @page{size:letter portrait;margin:0}
 @media print{
   body{background:#fff}
-  .top,#ideas,.foot,.tools,.namef,.msg,h1,.q,.hint,.ov,.clear,.rref,.send{display:none!important}
+  .top,#ideas,.foot,.tools,.namef,.msg,h1,.q,.hint,.ov,.zm,.clear,.rref,.send{display:none!important}
   .wrap,.sheet{max-width:none;padding:0;margin:0;border-radius:0;background:#fff}
   .boardwrap{max-width:none;width:8.5in}
   .board{width:8.5in;height:11in;border:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -173,8 +180,6 @@ input[type=text].rbox{display:block;width:132px;text-align:center;font-size:44px
 input[type=text].rbox:focus{border-color:var(--accent)}
 .rhint{font-size:13px;color:var(--gray);margin:14px 2px 0;line-height:1.6}
 .rpane .msg{font-size:13px}
-.txt.dl{color:var(--gray)}
-.txt.dl:hover{color:var(--ink)}
 
 /* Add goal: the one bright button, so people add more than four */
 .addgoal{display:inline-flex;align-items:center;gap:8px;background:#3d74e6;color:#fff;border:0;border-radius:999px;padding:11px 20px 11px 16px;font:inherit;font-weight:600;box-shadow:0 2px 10px rgba(61,116,230,.28);transition:background .15s,transform .15s}
@@ -185,6 +190,7 @@ html[data-theme=dark] .addgoal{box-shadow:none}
 
 /* ratings reference under the goal board */
 .rref{max-width:640px;margin:30px auto 0}
+.rref.ong{margin:0 0 30px}
 .rlabel{font-size:13px;color:var(--gray);margin:0 0 10px}
 .rcols{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
 .rrow{padding:7px 0}
@@ -202,21 +208,16 @@ input[type=text].fname{display:block;width:100%;font-size:28px;font-weight:500;l
 input[type=text].fname:focus{border-color:var(--accent)}
 .npane h1{margin-bottom:24px}
 
-/* send: 1 choose email, 2 download */
+/* send: download or print */
 .send{max-width:640px;margin:26px auto 0}
 .srow{display:flex;align-items:center;gap:14px;margin:0 0 12px}
-.snum{width:22px;height:22px;flex:none;border-radius:50%;border:1px solid var(--line);color:var(--gray);font-size:12px;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
-#mail{appearance:none;-webkit-appearance:none;font:inherit;font-size:16px;color:var(--ink);background:var(--sheet) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2386868b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;border:1px solid var(--line);border-radius:14px;padding:11px 40px 11px 14px;min-width:270px;max-width:100%;cursor:pointer}
 .sprint{color:var(--gray);margin-left:6px}
 .sprint:hover{color:var(--ink)}
-.send.off .snum{opacity:.45}
-#mail:disabled,#png:disabled{opacity:.35;cursor:default}
-.shint{font-size:13px;color:var(--gray);margin:2px 0 0 36px}
+#png:disabled{opacity:.35;cursor:default}
+.shint{font-size:13px;color:var(--gray);margin:2px 0 0}
 .ring{outline:2px solid #3d74e6;outline-offset:3px;animation:ring 1.8s ease-in-out infinite}
 @keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(61,116,230,.0)}50%{box-shadow:0 0 0 6px rgba(61,116,230,.16)}}
 @media (prefers-reduced-motion:reduce){.ring{animation:none}}
-#msg a{color:#3d74e6}
-@media (max-width:480px){#mail{min-width:0;width:100%}.srow{gap:10px}.shint{margin-left:32px}}
 </style>
 </head>
 <body>
@@ -234,7 +235,7 @@ input[type=text].fname:focus{border-color:var(--accent)}
 const IDEAS=[
   ['Health',['Fitness','Meal Prep','Cooking','Weight','Sleep','Energy','Mental health']],
   ['Spirit',['Faith','Prayer','Church','Service','Gratitude','Quiet time']],
-  ['Relationships',['Marriage','Relationship','Date nights','Parenting','Kids','Parents','Family time']],
+  ['Relationships',['Marriage','Relationship','Parenting','Kids','Parents','Family time']],
   ['Social',['Friends','Community','Hosting']],
   ['Career',['Income','Prospecting','Pipeline','Selling Skills','Promotion']],
   ['Finances',['Savings','Debt','Investing','Budget','Giving','Retirement']],
@@ -242,8 +243,7 @@ const IDEAS=[
   ['Fun',['Hobbies','Travel','Rest','Home','Adventure','Sports']]
 ];
 // Where the "Download & email" button addresses the email.
-const EMAIL_TO='dan@lushin.com';
-const KEY='goal-wheel-v2', STEPS=['Areas','Ratings','Wheel','Goals','Board'], MAXA=12;
+const KEY='goal-wheel-v2', STEPS=['Areas','Ratings','Goals','Board'], MAXA=12;
 const $=s=>document.querySelector(s), main=$('#main');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let uid=Date.now();
@@ -261,57 +261,25 @@ function save(){
 }
 const blankCat=()=>({id:id(),name:'',score:null,focus:''});
 const cats=()=>S.cats.filter(c=>c.name.trim());
-const wcats=()=>cats().filter(c=>c.score!==null&&c.score!==undefined); // areas with a rating go on the wheel
-const rated=()=>wcats().length>=3;
 const goals=()=>S.goals.filter(g=>g.text.trim());
-const PAL={light:{ink:'#1d1d1f',ring:'#8ea6dd',disc:'#e9eef9',spoke:'#a9bbe6',shape:'#6b8bd6',bg:'#ffffff'},
-           dark:{ink:'#f2f2f2',ring:'#7f95cf',disc:'#262b3a',spoke:'#5d6fa3',shape:'#9db4f0',bg:'#1c1c1e'}};
 // light / dark: light unless the person switches; the choice is remembered. The board is paper and stays white.
 const TKEY='goal-wheel-theme', SUN='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>', MOON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></svg>';
 let theme='light'; try{if(localStorage.getItem(TKEY)==='dark') theme='dark';}catch(e){}
-function setTheme(t){theme=t; document.documentElement.dataset.theme=t; $('#theme').innerHTML=t==='dark'?SUN:MOON; try{localStorage.setItem(TKEY,t);}catch(e){} if(S.step===3&&$('#wheelbox')) drawWheel('');}
+function setTheme(t){theme=t; document.documentElement.dataset.theme=t; $('#theme').innerHTML=t==='dark'?SUN:MOON; try{localStorage.setItem(TKEY,t);}catch(e){}}
 $('#theme').addEventListener('click',()=>setTheme(theme==='dark'?'light':'dark'));
 
-/* ---------- the wheel ---------- */
-const CX=300,R0=34,RR=215;
-const pt=(a,r)=>[CX+r*Math.sin(a),CX-r*Math.cos(a)];
-const rad=s=>R0+(RR-R0)*(s||0)/10;
-function wheelSVG(list,p,cls){
-  const n=list.length; let o=`<svg class="wheel ${cls||''}" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Your wheel">`;
-  o+=`<circle cx="300" cy="300" r="292" fill="none" stroke="${p.ring}" stroke-width="1.5"/><circle cx="300" cy="300" r="${RR}" fill="${p.disc}" stroke="${p.ring}" stroke-width="2.5"/>`;
-  list.forEach((c,i)=>{const a=2*Math.PI*i/n,[x1,y1]=pt(a,R0),[x2,y2]=pt(a,RR);
-    o+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${p.spoke}" stroke-width="1.5"/>`;
-    for(let k=0;k<=10;k++){const [x,y]=pt(a,rad(k)); o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="${p.spoke}" opacity=".55"/>`;}
-  });
-  const pts=list.map((c,i)=>pt(2*Math.PI*i/n,rad(c.score)).map(v=>v.toFixed(1)).join(',')).join(' ');
-  o+=`<polygon class="fill" points="${pts}" fill="${p.shape}" fill-opacity=".32"/><polygon class="shape" pathLength="1" points="${pts}" fill="none" stroke="${p.shape}" stroke-width="4" stroke-linejoin="round"/>`;
-  list.forEach((c,i)=>{const [x,y]=pt(2*Math.PI*i/n,rad(c.score)); o+=`<circle class="fill" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${p.shape}"/>`;});
-  o+=`<circle cx="300" cy="300" r="${R0}" fill="${p.bg}" stroke="${p.ring}" stroke-width="2.5"/>`;
-  list.forEach((c,i)=>{const deg=360*i/n,[x,y]=pt(2*Math.PI*i/n,253); let name=c.name.trim(); if(name.length>17) name=name.slice(0,16)+'…';
-    const rot=(deg>90&&deg<270)?deg+180:deg, w=name.length*11.8+26;
-    o+=`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rot})">`;
-    o+=`<text text-anchor="middle" dy=".35em" font-family="-apple-system,Helvetica,Arial,sans-serif" font-weight="700" font-size="21" fill="${p.ink}">${esc(name)}</text></g>`;
-  });
-  return o+'</svg>';
-}
-function svgToImage(svg){return new Promise((res,rej)=>{const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});}
-function emailBoard(base,copied){
-  const n=(S.name||'').trim();
-  const body='Hi Dan,\n\nHere is my '+S.year+' goal board.\n\n'+(copied?'[Paste your goal board here]':'[Attach "'+base+'.png" from your Downloads]')+'\n\n'+n;
-  const a=document.createElement('a'); a.href='mailto:'+EMAIL_TO+'?subject='+encodeURIComponent(base)+'&body='+encodeURIComponent(body); a.click();
-}
 // printing to PDF suggests the same file name
 window.addEventListener('beforeprint',()=>{if(S.step===5){document.body.dataset.t=document.title; document.title=fileBase();}});
 window.addEventListener('afterprint',()=>{if(document.body.dataset.t){document.title=document.body.dataset.t; delete document.body.dataset.t;}});
 function download(canvas,name){canvas.toBlob(b=>{const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);},'image/png');}
 
 /* ---------- steps ---------- */
-function go(n){const from=S.step; S.step=Math.max(0,Math.min(5,n)); if(S.step===2&&from!==2) S.rateIdx=from>2?cats().length-1:-1; save(); try{if(location.hash!=='#'+S.step) history.replaceState(null,'','#'+S.step);}catch(e){} render(); window.scrollTo(0,0);}
+function go(n){const from=S.step; S.step=Math.max(0,Math.min(5,n)); if(S.step===3) S.step=from<3?4:2; if(S.step===2&&from!==2) S.rateIdx=from>2?cats().length-1:-1; save(); try{if(location.hash!=='#'+S.step) history.replaceState(null,'','#'+S.step);}catch(e){} render(); window.scrollTo(0,0);}
 function foot(nextLabel){return `<div class="foot">${S.step>0?'<button class="btn2" data-go="-1">Back</button>':'<span></span>'}${S.step<5?`<button class="btn" data-go="1">${nextLabel||'Next'}</button>`:''}</div>`;}
 function render(){
   const box=$('#ideas'); box.hidden=S.step!==1;
   if(!box.innerHTML) box.innerHTML='<b>Ideas:</b><div class="cols">'+IDEAS.map(g=>'<div class="grp"><button class="cat" aria-expanded="false"><i>'+esc(g[0])+'</i></button><div class="items" hidden>'+g[1].map(x=>'<span>'+esc(x)+'</span>').join('')+'</div></div>').join('')+'</div>';
-  ({0:step0,1:step1,2:step2,3:step3,4:step4,5:step5})[S.step]();
+  ({0:step0,1:step1,2:step2,4:step4,5:step5})[S.step]();
 }
 
 // ideas start collapsed; opening one category closes whichever was open
@@ -361,27 +329,20 @@ function step2(){
     <p class="rhint">1 is not great at all, 10 is going great</p><p class="msg" id="msg"></p></div>${rfoot}`;
   const box=$('#rbox'); box.focus(); box.select();
 }
-// move through the rating screens; past the first goes back to the areas, past the last goes on to the wheel
+// move through the rating screens; past the first goes back to the areas, past the last goes on to the goals
 function rateMove(d){
   const list=cats();
   if(d>0&&S.rateIdx>=0){const box=$('#rbox'), v=box?box.value.trim():''; if(v&&!(+v>=1&&+v<=10)){say('Type a number from 1 to 10'); box.focus(); box.select(); return;}}
   S.rateIdx+=d;
   if(S.rateIdx<-1){S.rateIdx=-1; return go(1);}
-  if(S.rateIdx>=list.length){S.rateIdx=list.length-1; return go(3);}
+  if(S.rateIdx>=list.length){S.rateIdx=list.length-1; return go(4);}
   save(); step2(); window.scrollTo(0,0);
-}
-function drawWheel(cls){$('#wheelbox').innerHTML=wheelSVG(wcats(),PAL[theme],cls);}
-function step3(){
-  if(!rated()){main.innerHTML=`<h1>Your wheel</h1><p>Rate at least three areas to see your wheel.</p>${foot()}`; return;}
-  main.innerHTML=`<h1>Your wheel</h1>
-  <div id="wheelbox"></div>
-  <div class="foot"><button class="btn2" data-go="-1">Back</button><button class="txt dl" id="savewheel">Download</button><button class="btn" data-go="1">Next</button></div>`;
-  drawWheel('draw');
 }
 function goalBox(g,i){return `<div class="goal" data-id="${g.id}"><textarea aria-label="Goal ${i+1}">${esc(g.text)}</textarea>${i>3?'<button class="x" title="Remove this goal">Remove</button>':''}</div>`;}
 function step4(){
   main.innerHTML=`<h1>Write your goals for ${S.year}</h1>
-  <p class="q">It is the end of the year and you are telling someone how well it went. Write each thing as if it already happened. Make it clear enough that you will know whether you hit it.</p>
+  <p class="q">It is the end of the year and you are telling someone how well it went. Write each thing as if it already happened.</p>
+  ${ratingsRef('ong')}
   <div id="goals">${S.goals.map(goalBox).join('')}</div>
   <button class="addgoal" id="addgoal">Add goal</button>
   ${foot('Next')}`;
@@ -409,43 +370,29 @@ function areaGroup(name){
   AREA_GROUPS.forEach((g,i)=>g[1].split(' ').forEach(k=>{if(new RegExp('\\b'+k).test(n)&&k.length>len){best=i;len=k.length;}}));
   return best;
 }
-function ratingsRef(){
+function ratingsRef(cls){
   const list=cats().slice().sort((a,b)=>areaGroup(a.name)-areaGroup(b.name));
   if(!list.length) return '';
   const half=Math.ceil(list.length/2);
   const row=c=>{const sc=c.score, h=sc?Math.round(8+(sc-1)*127/9):0;
     return `<div class="rrow"><div class="rtop"><span>${esc(c.name.trim())}</span><b>${sc||''}</b></div><div class="rbar">${sc?`<i style="--h:${h};width:${sc*10}%"></i>`:''}</div></div>`;};
-  return `<div class="rref"><p class="rlabel">Your ratings</p><div class="rcols"><div>${list.slice(0,half).map(row).join('')}</div><div>${list.slice(half).map(row).join('')}</div></div></div>`;
+  return `<div class="rref ${cls||''}"><p class="rlabel">Your ratings</p><div class="rcols"><div>${list.slice(0,half).map(row).join('')}</div><div>${list.slice(half).map(row).join('')}</div></div></div>`;
 }
 // Step 1 pick an email, step 2 download. Both stay greyed out until every goal has a picture.
-const MAIL_OPTS=[['gmail','Gmail'],['outlook','Outlook (work or school)'],['outlookcom','Outlook.com (personal)'],['yahoo','Yahoo Mail'],['app','Apple Mail or another mail app'],['none','Just download it']];
 let lastAll=null;
 function allPics(){const g=goals(); return g.length>0&&g.every(x=>x.img);}
 function sendBlock(){
   const on=allPics();
   return `<div class="send ${on?'':'off'}" id="send">
-    <div class="srow"><span class="snum">1</span><select id="mail" ${on?'':'disabled'} aria-label="Choose your email">
-      <option value="" ${S.mail?'':'selected'} disabled>Choose your email</option>
-      ${MAIL_OPTS.map(o=>`<option value="${o[0]}" ${S.mail===o[0]?'selected':''}>${o[1]}</option>`).join('')}
-    </select></div>
-    <div class="srow"><span class="snum">2</span><button class="btn" id="png" ${on&&S.mail?'':'disabled'}>Download</button><button class="txt sprint" id="print">Print</button></div>
+    <div class="srow"><button class="btn" id="png" ${on?'':'disabled'}>Download</button><button class="txt sprint" id="print">Print</button></div>
     ${on?'':'<p class="shint">Add a picture to each goal first</p>'}
   </div>`;
 }
 // the highlight ring sits on whatever the next step is
 function refreshSend(){
-  const on=allPics(), m=$('#mail'), d=$('#png'); if(!m||!d) return;
-  d.disabled=!(on&&S.mail);
-  m.classList.toggle('ring',on&&!S.mail);
-  d.classList.toggle('ring',on&&!!S.mail&&!S.sent);
-}
-function composeUrl(kind,base,body){
-  const to=encodeURIComponent(EMAIL_TO), su=encodeURIComponent(base), bo=encodeURIComponent(body);
-  return {gmail:`https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${su}&body=${bo}`,
-    outlook:`https://outlook.office.com/mail/deeplink/compose?to=${to}&subject=${su}&body=${bo}`,
-    outlookcom:`https://outlook.live.com/mail/0/deeplink/compose?to=${to}&subject=${su}&body=${bo}`,
-    yahoo:`https://compose.mail.yahoo.com/?to=${to}&subject=${su}&body=${bo}`,
-    app:`mailto:${EMAIL_TO}?subject=${su}&body=${bo}`}[kind];
+  const on=allPics(), d=$('#png'); if(!d) return;
+  d.disabled=!on;
+  d.classList.toggle('ring',on&&!S.sent);
 }
 function step5(){
   const t=tiles();
@@ -458,30 +405,53 @@ function step5(){
     <div class="grid c${L.cols}" style="grid-template-columns:repeat(${L.cols},1fr)">
     ${t.map((x,i)=>{const sp=(i===t.length-1&&L.span>1)?` style="grid-column:span ${L.span}"`:'';
       const g=x.g, q='https://www.google.com/search?udm=2&q='+encodeURIComponent(g.text.trim().slice(0,120));
-      return g.img?`<figure class="tile ${target===g.id?'sel':''}" data-id="${g.id}"${sp}><div class="pic"><img src="${g.img}" alt="" draggable="false" style="object-position:${g.px}% ${g.py}%"></div><figcaption>${esc(g.text.trim())}</figcaption><div class="ov"><button data-act="pick">Change</button><button data-act="rm">Remove</button></div></figure>`
-        :`<figure class="tile empty ${target===g.id?'sel':''}" data-id="${g.id}" tabindex="0"${sp}><div class="t">${esc(g.text.trim())}</div><div class="hint"><div class="tbtns"><button data-act="pick">Add</button><a href="${q}" target="_blank" rel="noopener">Search</a></div><div class="paste">or copy a picture and paste it here</div></div></figure>`;}).join('')}
+      return g.img?`<figure class="tile ${target===g.id?'sel':''} ${g.fit?'fit':''}" data-id="${g.id}"${sp}><div class="pic"><img src="${g.img}" alt="" draggable="false" style="${picStyle(g)}"><div class="zm"><span>Drag to move</span><button data-act="zout" aria-label="Zoom out" title="Zoom out">−</button><button data-act="zin" aria-label="Zoom in" title="Zoom in">+</button></div></div><figcaption>${esc(g.text.trim())}</figcaption><div class="ov"><button data-act="fit">${g.fit?'Fill spot':'Fit image'}</button><button data-act="pick">Change</button><button data-act="rm">Remove</button></div></figure>`
+        :`<figure class="tile empty ${target===g.id?'sel':''}" data-id="${g.id}" tabindex="0"${sp}><div class="t">${esc(g.text.trim())}</div><div class="hint"><div class="tbtns"><a href="${q}" target="_blank" rel="noopener">Search</a><button data-act="pick">Add</button></div><div class="paste">or paste a picture or its link here</div></div></figure>`;}).join('')}
     </div></div></div>
   ${sendBlock()}
   ${ratingsRef()}
   <p class="msg" id="msg"></p>${foot()}`;
   refreshSend();
   const all=allPics();
-  if(lastAll===false&&all){const m=$('#mail'); setTimeout(()=>{m.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>m.focus({preventScroll:true}),450);},120);}
+  if(lastAll===false&&all){const m=$('#png'); setTimeout(()=>{m.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>m.focus({preventScroll:true}),450);},120);}
   lastAll=all;
 }
 function say(m){const e=$('#msg'); if(e) e.textContent=m||'';}
+// A picture either fills its spot (cropped, can be zoomed and dragged) or fits inside it whole.
+// Fill: the picture is scaled to cover the spot, times the zoom; px/py (0-100) say which part shows.
+const ZMAX=3;
+function picStyle(g){const z=g.z||1; return g.fit?'':`object-position:${g.px}% ${g.py}%;transform:scale(${z});transform-origin:${g.px}% ${g.py}%`;}
+function applyPic(im,g){im.style.objectPosition=g.fit?'':g.px+'% '+g.py+'%'; im.style.transformOrigin=g.fit?'':g.px+'% '+g.py+'%'; im.style.transform=g.fit?'':'scale('+(g.z||1)+')';}
+// how far the picture reaches past its spot, in screen pixels, so dragging moves it exactly with the pointer
+function overflow(im,g){const tw=im.clientWidth,th=im.clientHeight,nw=im.naturalWidth||1,nh=im.naturalHeight||1,k=Math.max(tw/nw,th/nh)*(g.z||1); return {x:nw*k-tw,y:nh*k-th};}
+// show a short message inside the goal's empty spot when there is one, otherwise under the board
+function tileSay(gid,m){const p=main.querySelector('figure[data-id="'+gid+'"] .paste'); if(p){p.dataset.orig=p.dataset.orig||p.textContent; p.textContent=m||p.dataset.orig;} else say(m);}
 function setImage(gid,src){
   const im=new Image();
   im.onload=()=>{const m=1500,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
     const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height);
-    const g=S.goals.find(g=>g.id===gid); if(!g) return; g.img=c.toDataURL('image/jpeg',.86); g.px=50; g.py=50; save(); step5();};
+    const g=S.goals.find(g=>g.id===gid); if(!g) return; g.img=c.toDataURL('image/jpeg',.86); g.px=50; g.py=50; g.z=1; g.fit=false; save(); step5();};
   im.onerror=()=>say('That file did not open as a picture. Try a JPG or PNG.');
   im.src=src;
 }
 function takeBlob(gid,blob){const r=new FileReader(); r.onload=()=>setImage(gid,r.result); r.readAsDataURL(blob);}
+// Google and Bing result links carry the picture's own address inside them
+function pictureUrl(u){
+  try{const x=new URL(u), q=x.searchParams.get('imgurl')||x.searchParams.get('mediaurl'); if(q) return q;
+    if(/(^|\.)google\.[a-z.]+$/.test(x.hostname)&&/^\/(search|imgres)/.test(x.pathname)) return null;
+    if(x.hostname==='images.app.goo.gl'||x.hostname==='share.google') return null;
+    return u;}catch(e){return null;}
+}
+// Most sites do not let a page copy their pictures directly, so if that fails the picture is fetched through wsrv.nl, a free public image service.
 function takeUrl(gid,url){
-  fetch(url).then(r=>{if(!r.ok) throw 0; return r.blob();}).then(b=>{if(!/^image\//.test(b.type)) throw 0; takeBlob(gid,b);})
-  .catch(()=>say('That site does not allow direct copies. Right-click the picture, choose Copy Image, then paste it here.'));
+  const u=pictureUrl(url);
+  if(!u){tileSay(gid,'That link is to the Google page. Click the picture, right-click it, choose Copy Image, then paste here.'); return;}
+  tileSay(gid,'Getting the picture…');
+  const img=r=>{if(!r.ok) throw 0; return r.blob().then(b=>{if(!/^image\//.test(b.type)) throw 0; return b;});};
+  fetch(u).then(img)
+  .catch(()=>fetch('https://wsrv.nl/?url='+encodeURIComponent(u)+'&w=1600&h=1600&fit=inside&we&output=jpg&q=88').then(img))
+  .then(b=>takeBlob(gid,b))
+  .catch(()=>tileSay(gid,'That picture could not be grabbed. Right-click it, choose Copy Image, then paste here.'));
 }
 function pasteTarget(){const gs=goals(); return (gs.find(g=>g.id===target)||gs.find(g=>!g.img)||gs[0]||{}).id;}
 function wrap(ctx,text,maxW,maxLines){
@@ -506,8 +476,9 @@ async function boardCanvas(){
     {const g=t[i].g,txt=g.text.trim(),im=g.img?await load(g.img):null;
       if(im){const fs=(L.cols===1?3:L.cols===2?2.3:1.75)*cq; x.font=`600 ${fs}px ${sans}`;
         const lines=wrap(x,txt,tw-2*cq,3),lh=fs*1.25,capH=lines.length*lh+1.9*cq,ph=ch-capH;
-        const sc=Math.max(tw/im.width,ph/im.height),sw=tw/sc,sh=ph/sc;
-        x.drawImage(im,(im.width-sw)*g.px/100,(im.height-sh)*g.py/100,sw,sh,tx,ty,tw,ph);
+        if(g.fit){const sc=Math.min(tw/im.width,ph/im.height),dw=im.width*sc,dh=im.height*sc; x.fillStyle='#fff'; x.fillRect(tx,ty,tw,ph); x.drawImage(im,tx+(tw-dw)/2,ty+(ph-dh)/2,dw,dh);}
+        else{const sc=Math.max(tw/im.width,ph/im.height)*(g.z||1),sw=tw/sc,sh=ph/sc;
+          x.drawImage(im,(im.width-sw)*g.px/100,(im.height-sh)*g.py/100,sw,sh,tx,ty,tw,ph);}
         x.fillStyle='#fff'; x.fillRect(tx,ty+ph,tw,capH); x.fillStyle='#1d1d1f';
         lines.forEach((l,k)=>x.fillText(l,tx+cq,ty+ph+.9*cq+fs*.95+k*lh));
       }else{x.fillStyle='#f4f4f1'; x.fillRect(tx,ty,tw,ch); const fs=(L.cols===1?4:L.cols===2?3:2.2)*cq; x.font=`600 ${fs}px ${sans}`; x.fillStyle='#1d1d1f';
@@ -530,32 +501,23 @@ main.addEventListener('click',async e=>{
     if(S.step===4) S.goals=S.goals.filter((g,i)=>i<4||g.text.trim());
     return go(n);
   }
-  if(b.id==='savewheel'){const im=await svgToImage(wheelSVG(wcats(),PAL.light)),c=document.createElement('canvas'); c.width=c.height=1400; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,1400,1400); x.drawImage(im,40,40,1320,1320); download(c,'my-wheel.png'); return;}
   if(b.id==='addarea'){addArea(); return;}
   if(b.id==='addgoal'){const g={id:id(),text:'',img:'',px:50,py:50}; S.goals.push(g); save(); $('#goals').insertAdjacentHTML('beforeend',goalBox(g,S.goals.length-1)); $('#goals').lastElementChild.querySelector('textarea').focus(); return;}
   if(b.classList.contains('x')){S.goals=S.goals.filter(g=>g.id!==b.parentNode.dataset.id); save(); step4(); return;}
   if(b.id==='print'){window.print(); return;}
   if(b.id==='png'){
-    if(!allPics()||!S.mail) return;
-    const kind=S.mail, base=fileBase(), cP=boardCanvas(), blobP=cP.then(c=>new Promise(r=>c.toBlob(r,'image/png')));
-    let clip=Promise.resolve(false);   // copy the picture too, so it can be pasted straight into the email
-    if(kind!=='none'){try{if(navigator.clipboard&&window.ClipboardItem) clip=navigator.clipboard.write([new ClipboardItem({'image/png':blobP})]).then(()=>true,()=>false);}catch(x){}}
-    download(await cP,base+'.png');
-    S.sent=true; save(); refreshSend();
-    if(kind==='none'){say('Your goal board downloaded to your Downloads folder.'); return;}
-    const copied=await clip, pk=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)?'Cmd+V':'Ctrl+V';
-    const n=(S.name||'').trim(), body='Hi Dan,\n\nHere is my '+S.year+' goal board.\n\n'+(copied?'[Paste your goal board here]':'[Attach "'+base+'.png" from your Downloads]')+'\n\n'+n;
-    const url=composeUrl(kind,base,body), how=copied?'paste it in ('+pk+') or attach the download':'attach it from your Downloads';
-    if(kind==='app'){const a=document.createElement('a'); a.href=url; a.click(); say('Your goal board downloaded'+(copied?' and is copied':'')+'. In the email that opens, '+how+', then press Send.'); return;}
-    const w=window.open(url,'_blank'); if(w){try{w.opener=null;}catch(x){}}
-    const label=MAIL_OPTS.find(o=>o[0]===kind)[1].replace(/ \(.*\)/,'');
-    const msg=$('#msg'); if(msg) msg.innerHTML='Your goal board downloaded'+(copied?' and is copied':'')+'. In the '+esc(label)+' tab'+(w?' that opened':'')+', '+how+', then press Send.'+(w?'':' <a href="'+esc(url)+'" target="_blank" rel="noopener">Open the email</a>');
+    if(!allPics()) return;
+    download(await boardCanvas(),fileBase()+'.png');
+    S.sent=true; save(); refreshSend(); say('Your goal board downloaded to your Downloads folder.');
     return;
   }
   const fig=b.closest('figure'); if(fig&&fig.dataset.id){
     if(e.target.closest('a')) {target=fig.dataset.id; main.querySelectorAll('.tile').forEach(t=>t.classList.toggle('sel',t===fig)); return;}
     target=fig.dataset.id;
     if(b.dataset.act==='rm'){const g=S.goals.find(g=>g.id===target); g.img=''; save(); step5(); return;}
+    if(b.dataset.act==='fit'){const g=S.goals.find(g=>g.id===target); g.fit=!g.fit; save(); step5(); return;}
+    if(b.dataset.act==='zin'||b.dataset.act==='zout'){const g=S.goals.find(g=>g.id===target), z=g.z||1;
+      g.z=b.dataset.act==='zin'?Math.min(ZMAX,z*1.25):Math.max(1,z/1.25); if(g.z<1.02) g.z=1; applyPic(fig.querySelector('img'),g); save(); return;}
     $('#file').value=''; $('#file').click();
   }
 });
@@ -582,7 +544,6 @@ main.addEventListener('input',e=>{
   else if(t.id==='rbox'){t.value=t.value.replace(/\D/g,'').slice(0,2); const c=cats()[S.rateIdx], n=parseInt(t.value,10); if(c) c.score=(n>=1&&n<=10)?n:null; say('');}
   else if(t.tagName==='TEXTAREA'){const g=S.goals.find(g=>g.id===t.parentNode.dataset.id); if(g) g.text=t.value;}
   else if(t.id==='fname'){S.name=t.value; nameNext();}
-  else if(t.id==='mail'){S.mail=t.value; S.sent=false; refreshSend(); say(''); const d=$('#png'); if(d&&!d.disabled) setTimeout(()=>d.focus({preventScroll:true}),0);}
   save();
 });
 main.addEventListener('focusout',e=>{if(S.step===1&&e.target.classList&&e.target.classList.contains('area')) setTimeout(markIdeas,0);});
@@ -597,7 +558,9 @@ document.addEventListener('paste',e=>{
   if(S.step!==5||e.target.id==='bname') return; const gid=pasteTarget(); if(!gid) return;
   const it=[...(e.clipboardData||{}).items||[]].find(i=>i.type.indexOf('image/')===0);
   if(it){e.preventDefault(); takeBlob(gid,it.getAsFile()); return;}
-  const txt=(e.clipboardData.getData('text')||'').trim(); if(/^(https?:|data:image\/)/.test(txt)){e.preventDefault(); txt.indexOf('data:')===0?setImage(gid,txt):takeUrl(gid,txt);}
+  const txt=(e.clipboardData.getData('text')||'').trim(); if(/^(https?:|data:image\/)/.test(txt)){e.preventDefault(); txt.indexOf('data:')===0?setImage(gid,txt):takeUrl(gid,txt); return;}
+  const html=e.clipboardData.getData('text/html'), m=html&&html.match(/<img[^>]+src="([^"]+)"/i);
+  if(m){e.preventDefault(); const src=m[1].replace(/&amp;/g,'&'); src.indexOf('data:')===0?setImage(gid,src):takeUrl(gid,src);}
 });
 main.addEventListener('dragover',e=>{if(S.step===5) e.preventDefault();});
 main.addEventListener('drop',e=>{
@@ -610,10 +573,13 @@ main.addEventListener('drop',e=>{
 // drag a picture to reposition it inside its tile
 let drag=null;
 main.addEventListener('pointerdown',e=>{const im=e.target.closest('.tile img'); if(!im) return; const fig=im.closest('figure'),g=S.goals.find(g=>g.id===fig.dataset.id); if(!g) return;
-  target=g.id; drag={im,g,x:e.clientX,y:e.clientY,px:g.px,py:g.py,w:im.clientWidth,h:im.clientHeight}; im.setPointerCapture(e.pointerId); im.style.cursor='grabbing';});
+  if(g.fit) return; target=g.id; drag={im,g,x:e.clientX,y:e.clientY,px:g.px,py:g.py,o:overflow(im,g)}; im.setPointerCapture(e.pointerId); im.style.cursor='grabbing'; im.closest('.tile').classList.add('moving');});
 main.addEventListener('pointermove',e=>{if(!drag) return; const c=v=>Math.max(0,Math.min(100,v));
-  drag.g.px=c(drag.px-(e.clientX-drag.x)/drag.w*130); drag.g.py=c(drag.py-(e.clientY-drag.y)/drag.h*130); drag.im.style.objectPosition=drag.g.px+'% '+drag.g.py+'%';});
-const endDrag=()=>{if(drag){drag.im.style.cursor=''; drag=null; save();}};
+  if(drag.o.x>1) drag.g.px=c(drag.px-(e.clientX-drag.x)/drag.o.x*100); if(drag.o.y>1) drag.g.py=c(drag.py-(e.clientY-drag.y)/drag.o.y*100); applyPic(drag.im,drag.g);});
+const endDrag=()=>{if(drag){drag.im.style.cursor=''; drag.im.closest('.tile').classList.remove('moving'); drag=null; save();}};
+// pinch on a trackpad (or Ctrl + scroll) over a picture zooms it
+main.addEventListener('wheel',e=>{if(!e.ctrlKey) return; const im=e.target.closest('.tile img'); if(!im) return; const g=S.goals.find(g=>g.id===im.closest('figure').dataset.id); if(!g||g.fit) return;
+  e.preventDefault(); g.z=Math.min(ZMAX,Math.max(1,(g.z||1)*Math.exp(-e.deltaY*.01))); applyPic(im,g); clearTimeout(main._zt); main._zt=setTimeout(save,300);},{passive:false});
 main.addEventListener('pointerup',endDrag); main.addEventListener('pointercancel',endDrag);
 
 let armed=0;
@@ -623,6 +589,7 @@ $('#clear').addEventListener('click',e=>{
 });
 window.addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1),10); if(n>=0&&n<=5&&n!==S.step) go(n);});
 {const n=parseInt(location.hash.slice(1),10); if(n>=0&&n<=5) S.step=n;}
+if(S.step===3) S.step=4;
 S.year=now.getMonth()>=8?now.getFullYear()+1:now.getFullYear();
 S.cats.forEach(c=>{if(c.score===undefined) c.score=null;});
 setTheme(theme);
