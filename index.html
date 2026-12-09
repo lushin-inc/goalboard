@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-v="E">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -141,9 +141,19 @@ textarea{border-radius:14px;padding:14px 16px}
 .ends{margin:0 0 8px}
 #areas{gap:0;margin:0}
 #areas .area{border:0;border-radius:0;padding:7px 2px;max-width:none;font-size:20px;letter-spacing:-.01em}
-#areas .area:last-child{border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:14px;transition:border-color .2s}
-#areas .area:last-child:focus{border-color:var(--accent)}
+#areas .abox{border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:14px;transition:border-color .2s}
+#areas .abox:focus{border-color:var(--accent)}
+#areas .arow{display:flex;align-items:center;gap:7px;min-width:0}
+#areas .arm{flex:none;display:flex;background:none;border:0;padding:3px;margin:-3px;color:var(--gray);opacity:.6;cursor:pointer;line-height:0;transition:opacity .15s,color .15s}
+#areas .arm:hover{opacity:1;color:var(--ink)}
+#areas .anum{margin-right:2px}
+#areas .anum{flex:none;width:12px;text-align:right;font-size:11px;font-weight:500;color:var(--gray);font-variant-numeric:tabular-nums;user-select:none;padding-top:2px}
+#areas .arow .area{flex:1;min-width:0}
 #areas .area.new{animation:settle .2s ease-out both}
+/* the areas sit in two columns, filling left to right; the box for the next one runs full width under them */
+/* on wide screens the minus and number hang to the left so the names line up with the title */
+@media (min-width:1100px){#areas .arow{margin-left:-42px}#areas{column-gap:52px!important}}
+@media (min-width:481px){#areas{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}#areas .area{min-width:0;text-overflow:ellipsis}#areas .abox{grid-column:1/-1}}
 @keyframes settle{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .hint1{font-size:13px;margin:12px 2px 0;color:var(--gray)}
 #ideas{margin:72px 2px 0;font-size:13px;color:var(--tiny);line-height:2}
@@ -218,6 +228,67 @@ input[type=text].fname:focus{border-color:var(--accent)}
 .ring{outline:2px solid #3d74e6;outline-offset:3px;animation:ring 1.8s ease-in-out infinite}
 @keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(61,116,230,.0)}50%{box-shadow:0 0 0 6px rgba(61,116,230,.16)}}
 @media (prefers-reduced-motion:reduce){.ring{animation:none}}
+
+/* ideas: below the box on narrow screens, split to the left and right edges on wide ones */
+#ideas .items span{width:fit-content;cursor:pointer;transition:color .15s}
+#ideas .items span:hover{color:var(--ink)}
+#ideas .half{display:contents}
+#ideas .lab{display:none}
+@media (min-width:1100px){
+  body.s1 #ideas{position:absolute;top:clamp(48px,13vh,140px);left:0;right:0;margin:0;pointer-events:none}
+  body.s1 #ideas .lab0{display:none}
+  body.s1 #ideas .cols{display:flex;justify-content:space-between;align-items:flex-start;padding:0 clamp(28px,4vw,72px)}
+  body.s1 #ideas .half{display:flex;flex-direction:column;gap:14px;width:210px;pointer-events:auto}
+  body.s1 #ideas .lab{display:block;margin:0 0 2px 2px}
+  /* every category open at once, ideas in two short columns under each */
+  body.s1 #ideas .half{width:236px;gap:10px}
+  body.s1 #ideas .cat{background:#3a3a3c;cursor:pointer}
+  body.s1 #ideas .cat:hover{background:#1d1d1f}
+  html[data-theme=dark] body.s1 #ideas .cat{background:#58585c}
+  html[data-theme=dark] body.s1 #ideas .cat:hover{background:#6e6e73}
+  body.s1 #ideas .items,body.s1 #ideas .items[hidden]{display:block;column-count:2;column-gap:14px;padding:6px 6px 4px 14px;line-height:1.85}
+  body.s1 #ideas .items span{break-inside:avoid}
+}
+
+/* every footer: Back, Clear and Next look the same */
+.foot .btn2,.foot .clear{background:#3a3a3c;color:#fff;border:0;border-radius:999px;padding:11px 26px;font:inherit;font-weight:500;opacity:1;margin:0!important;align-self:auto!important}
+html[data-theme=dark] .foot .btn2,html[data-theme=dark] .foot .clear{background:#58585c;color:#fff}
+.foot .btn2:hover,.foot .clear:hover{color:#fff}
+/* areas page: one wide card with eight boxes that fill as areas are added; the ideas sit underneath in two rows */
+html[data-v=E] body.s1{background:#f2f2f0}
+html[data-theme=dark][data-v=E] body.s1{background:#161617}
+html[data-v=E] body.s1 main.sheet{background:#fff;border-radius:24px;padding:30px 22px 24px;margin:0 -10px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 12px 40px rgba(0,0,0,.06)}
+html[data-theme=dark][data-v=E] body.s1 main.sheet{background:#232325;box-shadow:0 1px 2px rgba(0,0,0,.3),0 12px 40px rgba(0,0,0,.35)}
+html[data-v=E] #areas{display:block}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.slot{position:relative;display:flex;align-items:center;gap:8px;height:52px;padding:0 9px 0 12px;border:1.5px dashed var(--line);border-radius:12px;cursor:text;min-width:0;transition:background .2s,border-color .2s}
+.slot:focus-within{border-style:solid;border-color:var(--accent)}
+.slot.on{border-style:solid;border-color:transparent;background:#f1f1ef}
+.slot.on:focus-within{border-color:var(--accent)}
+html[data-theme=dark] .slot.on{background:rgba(255,255,255,.07)}
+.slot .sn{flex:none;min-width:10px;font-size:11px;font-weight:500;color:var(--gray);font-variant-numeric:tabular-nums;user-select:none}
+#areas .slot .area{flex:1;min-width:0;border:0;border-radius:0;padding:0;font-size:17px;font-weight:500;background:transparent;text-overflow:ellipsis}
+#areas .slot .arm{display:none}
+#areas .slot.on .arm{display:flex}
+.slot.new{animation:settle .2s ease-out both}
+@media (min-width:1100px){
+  html[data-v=E] body.s1 .wrap{max-width:1136px;display:flex;flex-direction:column;padding-top:clamp(36px,6vh,64px)}
+  html[data-v=E] body.s1 main.sheet{padding:40px 48px 34px;margin:0}
+  html[data-v=E] body.s1 h1{margin-bottom:24px}
+  html[data-v=E] body.s1 .foot{margin-top:30px}
+  html[data-v=E] .slots{grid-template-columns:repeat(4,1fr)}
+  html[data-v=E] body.s1 #ideas{position:static;order:2;width:auto;margin:44px 48px 0;pointer-events:auto}
+  html[data-v=E] body.s1 #ideas .lab0{display:block;margin:0 0 8px 2px}
+  html[data-v=E] body.s1 #ideas .lab{display:none}
+  html[data-v=E] body.s1 #ideas .cols{display:flex;flex-direction:column;align-items:stretch;gap:16px;padding:0}
+  html[data-v=E] body.s1 #ideas .half{display:grid;grid-template-columns:repeat(4,1fr);gap:0 14px;width:auto}
+  html[data-v=E] body.s1 #ideas .items,html[data-v=E] body.s1 #ideas .items[hidden]{line-height:1.7}
+  html[data-v=E] body.s1 #ideas .cat{background:rgba(0,0,0,.055)}
+  html[data-v=E] body.s1 #ideas .cat i{color:var(--ink)}
+  html[data-v=E] body.s1 #ideas .cat:hover{background:rgba(0,0,0,.1)}
+  html[data-theme=dark][data-v=E] body.s1 #ideas .cat{background:rgba(255,255,255,.08)}
+  html[data-theme=dark][data-v=E] body.s1 #ideas .cat:hover{background:rgba(255,255,255,.14)}
+}
 </style>
 </head>
 <body>
@@ -277,14 +348,33 @@ function download(canvas,name){canvas.toBlob(b=>{const a=document.createElement(
 function go(n){const from=S.step; S.step=Math.max(0,Math.min(5,n)); if(S.step===3) S.step=from<3?4:2; if(S.step===2&&from!==2) S.rateIdx=from>2?cats().length-1:-1; save(); try{if(location.hash!=='#'+S.step) history.replaceState(null,'','#'+S.step);}catch(e){} render(); window.scrollTo(0,0);}
 function foot(nextLabel){return `<div class="foot">${S.step>0?'<button class="btn2" data-go="-1">Back</button>':'<span></span>'}${S.step<5?`<button class="btn" data-go="1">${nextLabel||'Next'}</button>`:''}</div>`;}
 function render(){
-  const box=$('#ideas'); box.hidden=S.step!==1;
-  if(!box.innerHTML) box.innerHTML='<b>Ideas:</b><div class="cols">'+IDEAS.map(g=>'<div class="grp"><button class="cat" aria-expanded="false"><i>'+esc(g[0])+'</i></button><div class="items" hidden>'+g[1].map(x=>'<span>'+esc(x)+'</span>').join('')+'</div></div>').join('')+'</div>';
+  const box=$('#ideas'); box.hidden=S.step!==1; document.body.classList.toggle('s1',S.step===1);
+  if(!box.innerHTML) {const G=g=>'<div class="grp"><button class="cat" aria-expanded="false"><i>'+esc(g[0])+'</i></button><div class="items" hidden>'+g[1].map(x=>'<span>'+esc(x)+'</span>').join('')+'</div></div>', h=Math.ceil(IDEAS.length/2);
+    box.innerHTML='<b class="lab0">Ideas:</b><div class="cols"><div class="half"><b class="lab">Ideas:</b>'+IDEAS.slice(0,h).map(G).join('')+'</div><div class="half"><b class="lab">Ideas:</b>'+IDEAS.slice(h).map(G).join('')+'</div></div>';}
   ({0:step0,1:step1,2:step2,4:step4,5:step5})[S.step]();
 }
 
+// clicking an idea adds it as an area (and crosses it off); clicking a crossed-off one takes it back out
+const sideIdeas=()=>S.step===1&&matchMedia('(min-width:1100px)').matches;
+function toggleIdea(name){
+  const k=name.toLowerCase(), hit=S.cats.find(c=>c.name.trim().toLowerCase()===k);
+  let added=null;
+  if(isE()){padE(); if(hit) hit.name=''; else{added=S.cats.find(c=>!c.name.trim()); if(!added) return; added.name=name;}
+    save(); step1(); if(added){const r=main.querySelector('.slot[data-id="'+added.id+'"]'); if(r) r.classList.add('new');} return;}
+  if(hit) S.cats=S.cats.filter(c=>c!==hit);
+  else{const blank=S.cats.find(c=>!c.name.trim());
+    if(blank){blank.name=name; added=blank;} else if(S.cats.length<maxA()){added=blankCat(); added.name=name; S.cats.push(added);} else return;}
+  save(); step1();
+  if(added){const r=main.querySelector('#areas [data-id="'+added.id+'"]'); if(r) r.classList.add('new');}
+}
+// keep whatever box has focus from blurring when an idea is pressed
+$('#ideas').addEventListener('mousedown',e=>{if(e.target.closest('.items span')||(sideIdeas()&&e.target.closest('.cat'))) e.preventDefault();});
 // ideas start collapsed; opening one category closes whichever was open
 $('#ideas').addEventListener('click',e=>{
-  const b=e.target.closest('.cat'); if(!b) return; const open=b.getAttribute('aria-expanded')==='true';
+  const sp=e.target.closest('.items span'); if(sp){toggleIdea(sp.textContent); return;}
+  const b=e.target.closest('.cat'); if(!b) return;
+  if(sideIdeas()){toggleIdea(b.textContent); return;}
+  const open=b.getAttribute('aria-expanded')==='true';
   document.querySelectorAll('#ideas .cat').forEach(c=>{c.setAttribute('aria-expanded','false'); c.nextElementSibling.hidden=true;});
   if(!open){b.setAttribute('aria-expanded','true'); b.nextElementSibling.hidden=false;}
 });
@@ -300,12 +390,24 @@ function nameNext(){const n=main.querySelector('.foot .btn'); if(n) n.classList.
 // the board's title and the downloaded file's name: "Dan's 2027 Goal Board"
 function boardTitle(){const n=(S.name||'').trim(); return (n?n+(/s$/i.test(n)?'’':'’s')+' ':'')+S.year+' Goal Board';}
 function fileBase(){return boardTitle().replace(/’/g,"'").replace(/[\/\\:*?"<>|]/g,'').trim();}
-function areaRow(c){return `<input type="text" class="area" maxlength="28" data-id="${c.id}" value="${esc(c.name)}" aria-label="Area of life">`;}
+function areaRow(c,i,all){const inp=box=>`<input type="text" class="area${box?' abox':''}" maxlength="28" data-id="${c.id}" value="${esc(c.name)}" aria-label="Area of life${box?'':' '+(i+1)}">`;
+  return (i===all.length-1&&!c.name.trim())?inp(true):`<label class="arow"><button type="button" class="arm" tabindex="-1" aria-label="Remove ${esc(c.name.trim()||'this area')}" title="Remove"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 8h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button><span class="anum">${i+1}</span>${inp(false)}</label>`;}
+const areaList=()=>[...main.querySelectorAll('#areas .area')];
+// the areas page shows eight boxes that fill as areas are typed or ideas clicked, and holds the list to eight
+const isE=()=>document.documentElement.dataset.v==='E';
+const maxA=()=>isE()?8:MAXA;
+const MINUS='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 8h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+// E keeps eight fixed slots: blanks stay where they are, extra empty ones past eight are dropped
+function padE(){let a=S.cats.slice(); while(a.length>8&&!a[a.length-1].name.trim()) a.pop(); if(a.length>8) a=a.filter(c=>c.name.trim()); while(a.length<8) a.push(blankCat()); S.cats=a;}
+function slots(){
+  return '<div class="slots">'+S.cats.map((c,i)=>`<label class="slot${c.name.trim()?' on':''}" data-id="${c.id}"><span class="sn">${i+1}</span><input type="text" class="area" maxlength="28" data-id="${c.id}" value="${esc(c.name)}" aria-label="Area ${i+1}" autocomplete="off"><button type="button" class="arm" tabindex="-1" aria-label="Remove" title="Remove">${MINUS}</button></label>`).join('')+'</div>';
+}
 function step1(){
-  if(!S.cats.length||(S.cats[S.cats.length-1].name.trim()&&S.cats.length<MAXA)) S.cats.push(blankCat());
+  if(isE()) padE();
+  else{S.cats=S.cats.filter((c,i,a)=>c.name.trim()||i===a.length-1); if(!S.cats.length||(S.cats[S.cats.length-1].name.trim()&&S.cats.length<MAXA)) S.cats.push(blankCat());}
   main.innerHTML=`<h1>Eight areas of life that matter to me</h1>
-  <div id="areas">${S.cats.map(areaRow).join('')}</div>
-  <p class="hint1">Press Enter to add another</p>
+  <div id="areas">${isE()?slots():S.cats.map(areaRow).join('')}</div>
+  ${isE()?'':'<p class="hint1">Press Enter to add another</p>'}
   ${foot('Next')}`;
   faintNext();
   markIdeas();
@@ -494,6 +596,10 @@ async function boardCanvas(){
 main.addEventListener('click',async e=>{
   const b=e.target.closest('button,figure.empty'); if(!b) return;
   if(b.dataset.r){rateMove(+b.dataset.r); return;}
+  // the small minus beside an area takes it off the list
+  if(b.classList.contains('arm')){e.preventDefault(); const row=b.closest('.arow,.slot'), rid=row.querySelector('.area').dataset.id;
+    if(isE()){const c=S.cats.find(c=>c.id===rid); if(c) c.name='';} else S.cats=S.cats.filter(c=>c.id!==rid);
+    save(); step1(); return;}
   if(b.dataset.go){
     const n=S.step+ +b.dataset.go;
     if(S.step===0) S.name=(S.name||'').trim();
@@ -523,24 +629,32 @@ main.addEventListener('click',async e=>{
 });
 function addArea(){
   const last=S.cats[S.cats.length-1];
-  if(last&&last.name.trim()&&S.cats.length<MAXA){S.cats.push(blankCat()); save(); step1();}
-  const l=main.querySelector('.area:last-of-type'); l.classList.add('new'); l.focus();
+  if(last&&last.name.trim()){if(S.cats.length<maxA()) S.cats.push(blankCat()); save(); step1();}
+  const l=main.querySelector('#areas .abox')||areaList().pop(); if(l){l.classList.add('new'); l.focus();}
 }
-main.addEventListener('mousedown',e=>{if(e.target.closest('.foot button')) e.preventDefault();});
+main.addEventListener('mousedown',e=>{if(e.target.closest('.foot button,.arm')) e.preventDefault();});
+// Clear sits in the middle of every footer, between Back and Next
+const clearBtn=$('#clear');
+function placeClear(){const f=main.querySelector(':scope > .foot'); if(!f||clearBtn.parentNode===f) return; const k=f.children; if(k.length>=2) f.insertBefore(clearBtn,k[k.length-1]); else f.appendChild(clearBtn);}
+new MutationObserver(placeClear).observe(main,{childList:true});
 // keep the box focused while Add is pressed, so an empty extra box is not removed mid-click
 main.addEventListener('mousedown',e=>{if(e.target.id==='addarea') e.preventDefault();});
 // Enter moves to the next box; on the last box it adds one
 main.addEventListener('keydown',e=>{
   if(e.key!=='Enter'||e.isComposing||!e.target.classList||!e.target.classList.contains('area')) return;
-  e.preventDefault(); const nx=e.target.nextElementSibling;
-  if(nx&&nx.classList.contains('area')) nx.focus(); else if(e.target.value.trim()) addArea();
+  e.preventDefault(); const all=areaList();
+  if(isE()){const i=all.indexOf(e.target), nx=all.slice(i+1).find(x=>!x.value.trim())||all.find(x=>x!==e.target&&!x.value.trim()); markIdeas(); if(nx) nx.focus(); else e.target.blur(); return;}
+  const nx=all[all.indexOf(e.target)+1];
+  if(nx) nx.focus(); else if(e.target.value.trim()) addArea();
 });
 main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fname'){e.preventDefault(); S.name=(S.name||'').trim(); go(1);}});
 main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rbox'){e.preventDefault(); rateMove(1);}});
 main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('figure.empty')){target=e.target.dataset.id; $('#file').value=''; $('#file').click();}});
 main.addEventListener('input',e=>{
   const t=e.target;
-  if(t.classList.contains('area')){const c=S.cats.find(c=>c.id===t.dataset.id); if(c) c.name=t.value; faintNext();}
+  if(t.classList.contains('area')){const c=S.cats.find(c=>c.id===t.dataset.id); if(c) c.name=t.value; faintNext();
+    // E: what is typed shows in the next empty square as it is typed
+    const sl=t.closest('.slot'); if(sl) sl.classList.toggle('on',!!t.value.trim());}
   else if(t.id==='rbox'){t.value=t.value.replace(/\D/g,'').slice(0,2); const c=cats()[S.rateIdx], n=parseInt(t.value,10); if(c) c.score=(n>=1&&n<=10)?n:null; say('');}
   else if(t.tagName==='TEXTAREA'){const g=S.goals.find(g=>g.id===t.parentNode.dataset.id); if(g) g.text=t.value;}
   else if(t.id==='fname'){S.name=t.value; nameNext();}
@@ -549,7 +663,7 @@ main.addEventListener('input',e=>{
 main.addEventListener('focusout',e=>{if(S.step===1&&e.target.classList&&e.target.classList.contains('area')) setTimeout(markIdeas,0);});
 // an extra line left empty removes itself
 main.addEventListener('focusout',e=>{
-  const t=e.target; if(S.step!==1||!t.classList||!t.classList.contains('area')||t.value.trim()||!t.nextElementSibling) return;
+  const t=e.target; if(S.step!==1||isE()||!t.classList||!t.classList.contains('area')||t.value.trim()||areaList().pop()===t) return;
   setTimeout(()=>{if(S.step!==1||document.activeElement===t) return; S.cats=S.cats.filter(c=>c.id!==t.dataset.id); save();
     const f=document.activeElement, fid=f&&f.classList&&f.classList.contains('area')?f.dataset.id:null; step1(); if(fid){const n=main.querySelector('.area[data-id="'+fid+'"]'); if(n) n.focus();}},0);
 });
@@ -594,6 +708,8 @@ S.year=now.getMonth()>=8?now.getFullYear()+1:now.getFullYear();
 S.cats.forEach(c=>{if(c.score===undefined) c.score=null;});
 setTheme(theme);
 render();
+
+placeClear();
 </script>
 </body>
 </html>
